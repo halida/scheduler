@@ -3,14 +3,18 @@ module HasParameters
 
   included do
     serialize :parameters, type: Hash, coder: YAML
-    attr_accessor :parameters_text
+    # Writer only: the reader below falls back to the stored parameters.
+    # (An attr_accessor reader on the class would shadow it, leaving edit
+    # forms blank.)
+    attr_writer :parameters_text
 
     validate :validate_parameters_text
     before_save :assign_parameters
   end
 
   def parameters_text
-    JSON.pretty_generate(self.parameters)
+    @parameters_text.presence ||
+      (JSON.pretty_generate(self.parameters) if self.parameters.present?)
   end
 
   def validate_parameters_text
