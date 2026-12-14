@@ -44,4 +44,4 @@
           = text_field_tag :begin_date, @begin_date.strftime("%Y-%m-%d"), type: "date", class: "form-control w-auto d-inline-block", "aria-label" => "Day", data: {action: "change->search#submit"}
           = link_to url_for(params.permit!.merge(begin_date: (@begin_date + 1.day).strftime("%Y-%m-%d"))), class: "btn btn-outline-secondary btn-sm", title: "+1 day" do
             %i.bi.bi-arrow-right
-          = link_to "Detail", [:executions, {begin_date: @begin_date.strftime("%Y-%m-%d"), finish_date: @begin_date.strftime("%Y-%m-%d")}], class: "btn btn-link btn-sm p-0"
+          = link_to "Detail", [:executions, {begin_date: @begin_date.strftime("%Y-%m-%d"), finish_date: @begin_date.strftime("%Y-%m-%d")}], class: "btn btn-link btn-sm p-0", data: {turbo_frame: "_top"}

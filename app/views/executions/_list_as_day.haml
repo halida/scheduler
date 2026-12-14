@@ -23,7 +23,7 @@
             %td
               .d-flex.flex-wrap.align-items-center.gap-1
                 - hour_executions.each do |e|
-                  = link_to e, class: "btn btn-sm btn-outline-secondary px-1 py-0", title: "#{e.plan.title} · #{e.status.humanize} · #{format_time(e.time)}" do
+                  = link_to e, class: "btn btn-sm btn-outline-secondary px-1 py-0", data: {turbo_frame: "_top"}, title: "#{e.plan.title} · #{e.status.humanize} · #{format_time(e.time)}" do
                     %i.bi.bi-gear-fill.execution-status-icon{class: "status-#{e.status}"}
                     = format_time(e.time).strftime("%H:%M")
                 - if hour_executions.present?
@@ -34,8 +34,8 @@
                   .border-top.mt-2.pt-2.pb-1
                     .d-flex.flex-wrap.align-items-center.gap-2
                       %span.small.text-muted= e.scheduled_at ? "Scheduled" : "Started"
-                      = link_to format_time(e.time).strftime("%H:%M"), e, class: "font-monospace"
-                      %span= link_to e.plan.title, e.plan
+                      = link_to format_time(e.time).strftime("%H:%M"), e, class: "font-monospace", data: {turbo_frame: "_top"}
+                      %span= link_to e.plan.title, e.plan, data: {turbo_frame: "_top"}
                       - if e.plan.application_id
                         %span.small.text-muted= e.plan.application.name
                       = execution_status(e)

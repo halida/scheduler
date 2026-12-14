@@ -1,5 +1,5 @@
 config = Rails.application.config
-config.hosts << ENV["HOST"]
+config.hosts << ENV["HOST"] if ENV["HOST"].present?
 config.action_mailer.default_url_options = \
 { host: ENV["HOST"], protocol: ENV["PROTOCOL"] }
 

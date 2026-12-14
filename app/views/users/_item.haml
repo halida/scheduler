@@ -1,6 +1,6 @@
 %tr
   %td.text-nowrap
-    = link_to "##{item.id}", item, class: "fw-semibold"
+    = link_to "##{item.id}", item, class: "fw-semibold", data: {turbo_frame: "_top"}
   %td
     %div= item.username
     .small.text-muted= item.email

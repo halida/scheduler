@@ -1,8 +1,8 @@
 %tr
   %td.text-nowrap
-    = link_to "##{item.id}", item, class: "fw-semibold"
+    = link_to "##{item.id}", item, class: "fw-semibold", data: {turbo_frame: "_top"}
     .mt-1= render_enabled(item.enabled)
-  %td.fw-semibold= link_to item.title, item
+  %td.fw-semibold= link_to item.title, item, data: {turbo_frame: "_top"}
   %td
     %span.badge.text-bg-secondary= item.execution_type
   %td

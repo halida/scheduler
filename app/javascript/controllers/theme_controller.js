@@ -6,6 +6,10 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static targets = ["moonIcon", "sunIcon"]
 
+  connect() {
+    this.sync()
+  }
+
   toggle() {
     const next =
       document.documentElement.dataset.bsTheme === "dark" ? "light" : "dark"

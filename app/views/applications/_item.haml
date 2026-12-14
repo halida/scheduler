@@ -1,9 +1,9 @@
 %tr
   %td.text-nowrap
-    = link_to "##{item.id}", item, class: "fw-semibold"
+    = link_to "##{item.id}", item, class: "fw-semibold", data: {turbo_frame: "_top"}
     .mt-1= render_enabled(item.enabled)
   %td
-    %div.fw-semibold= link_to item.name, item
+    %div.fw-semibold= link_to item.name, item, data: {turbo_frame: "_top"}
     - if item.description.present?
       .small.text-muted= simple_format item.description, {}, wrapper_tag: "div"
   %td

@@ -1,12 +1,12 @@
 %tr
   %td.text-nowrap
-    = link_to "##{item.id}", item, class: "fw-semibold"
+    = link_to "##{item.id}", item, class: "fw-semibold", data: {turbo_frame: "_top"}
     - if item.timeout_at
       .small.text-muted{title: "Timeout at #{format_time item.timeout_at}"}
         %i.bi.bi-hourglass-split.me-1
         Timeout
   %td
-    %div= link_to item.plan.title, item.plan
+    %div= link_to item.plan.title, item.plan, data: {turbo_frame: "_top"}
     - if item.plan.application_id
       .small.text-muted= item.plan.application.name
     - if item.routine

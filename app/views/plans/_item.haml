@@ -1,17 +1,17 @@
 %tr
   %td.text-nowrap
-    = link_to "##{item.id}", item, class: "fw-semibold"
+    = link_to "##{item.id}", item, class: "fw-semibold", data: {turbo_frame: "_top"}
     .mt-1= render_enabled(item.enabled)
   %td
-    %div.fw-semibold= link_to item.title, item
+    %div.fw-semibold= link_to item.title, item, data: {turbo_frame: "_top"}
     - if item.application_id
-      .small.text-muted= link_to item.application.name, item.application, class: "text-muted"
+      .small.text-muted= link_to item.application.name, item.application, class: "text-muted", data: {turbo_frame: "_top"}
     - if item.description.present?
       .small.text-muted= simple_format item.description, {}, wrapper_tag: "div"
   %td
     - em = item.execution_method
     .d-flex.justify-content-between.align-items-start.gap-2
-      %div= link_to em.title, em, class: "fw-semibold"
+      %div= link_to em.title, em, class: "fw-semibold", data: {turbo_frame: "_top"}
       %span.badge.text-bg-secondary= em.execution_type
     = render "execution_methods/detail", em: em
     .mt-1.d-flex.flex-wrap.gap-2.align-items-center
@@ -27,17 +27,17 @@
       - item.routines.each do |routine|
         %li.d-flex.align-items-center.gap-2.mb-1
           = render_enabled(routine.enabled)
-          = link_to Scheduler::Schedule.description(routine.config), [:edit, routine], title: routine.config
+          = link_to Scheduler::Schedule.description(routine.config), [:edit, routine], title: routine.config, data: {turbo_frame: "_top"}
           - if routine.modify != 0
             %span.text-muted.small #{routine.modify}s
           %span.text-muted.small= routine.timezone
           %span.ms-auto.text-nowrap
-            = link_to [:edit, routine], class: "btn btn-sm btn-link p-0", title: "Edit routine", "aria-label" => "Edit routine" do
+            = link_to [:edit, routine], class: "btn btn-sm btn-link p-0", title: "Edit routine", "aria-label" => "Edit routine", data: {turbo_frame: "_top"} do
               %i.bi.bi-pencil
-            = link_to routine, class: "btn btn-sm btn-link p-0 text-danger", title: "Delete routine", "aria-label" => "Delete routine", data: {turbo_method: :delete, turbo_confirm: "Are you sure to delete this routine?"} do
+            = link_to routine, class: "btn btn-sm btn-link p-0 text-danger", title: "Delete routine", "aria-label" => "Delete routine", data: {turbo_frame: "_top", turbo_method: :delete, turbo_confirm: "Are you sure to delete this routine?"} do
               %i.bi.bi-trash
       %li.mt-1
-        = link_to [:new, :routine, {item: {plan_id: item.id}}], class: "btn btn-sm btn-outline-secondary", title: "New Routine" do
+        = link_to [:new, :routine, {item: {plan_id: item.id}}], class: "btn btn-sm btn-outline-secondary", title: "New Routine", data: {turbo_frame: "_top"} do
           %i.bi.bi-plus-lg.me-1
           Routine
   %td.text-end

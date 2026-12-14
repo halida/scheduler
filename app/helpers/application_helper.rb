@@ -79,7 +79,9 @@ module ApplicationHelper
         content_tag(:li, content_tag(:hr, class: "dropdown-divider"))
       else
         html_options = { class: "dropdown-item" }
-        html_options[:data] = link[:data] if link[:data]
+        # Row actions leave the current page (edit/show/delete/ops all
+        # redirect elsewhere), so break out of any enclosing Turbo Frame.
+        html_options[:data] = { turbo_frame: "_top" }.merge(link[:data] || {})
         content_tag(:li, link_to(link[:label], link[:path], html_options))
       end
     end
@@ -98,11 +100,13 @@ module ApplicationHelper
       "data-bs-toggle" => "popover", "data-bs-placement" => "bottom", "data-bs-content" => token)
   end
 
-  # Opens the shared data modal (see layouts/_data_modal) and loads the given
-  # URL into its Turbo Frame.
+  # Loads the given URL into the shared data modal's Turbo Frame; the modal
+  # itself opens via the modal Stimulus controller on turbo:frame-load
+  # (see layouts/_data_modal), because Turbo's capture-phase click handling
+  # would otherwise prevent Bootstrap's modal toggle from firing.
   def data_modal_link(name, url)
     link_to(name, url, class: "btn btn-link btn-sm p-0",
-      data: { turbo_frame: "data-modal-frame", bs: { toggle: :modal, target: "#dataModal" } })
+      data: { turbo_frame: "data-modal-frame" })
   end
 
   def format_time(t, user = nil)

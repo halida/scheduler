@@ -1,6 +1,6 @@
 = turbo_frame_tag "plans-list" do
   .d-flex.flex-wrap.gap-2.align-items-center.mb-3
-    = link_to [:new, :plan], class: "btn btn-primary" do
+    = link_to [:new, :plan], class: "btn btn-primary", data: {turbo_frame: "_top"} do
       %i.bi.bi-plus-lg.me-1
       New Plan
     = form_tag url_for, method: :get, class: "d-flex", data: {controller: "search"} do

@@ -10,6 +10,9 @@ application.register("cron-preview", CronPreviewController)
 import JsonParamsController from "./json_params_controller"
 application.register("json-params", JsonParamsController)
 
+import ModalController from "./modal_controller"
+application.register("modal", ModalController)
+
 import RefreshController from "./refresh_controller"
 application.register("refresh", RefreshController)
 
