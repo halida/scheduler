@@ -51,7 +51,6 @@ end
 
 # ui helper
 begin
-  gem 'tabs_on_rails'
   gem 'will_paginate'
   gem 'will_paginate-bootstrap-style'
   gem 'acts_as_list'

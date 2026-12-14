@@ -1,11 +1,49 @@
-%nav.navbar.navbar-expand-lg.bg-body-tertiary.border-bottom
-  .container
-    %a.navbar-brand{href: "/"} Scheduler
+%nav.navbar.navbar-expand-lg.bg-body-tertiary.border-bottom.sticky-top
+  .container-fluid.px-3.px-lg-4
+    = link_to root_path, class: "navbar-brand fw-semibold" do
+      %i.bi.bi-calendar3.me-1
+      Scheduler
     %button.navbar-toggler{"aria-controls" => "navbarSupportedContent", "aria-expanded" => "false", "aria-label" => "Toggle navigation", "data-bs-target" => "#navbarSupportedContent", "data-bs-toggle" => "collapse", :type => "button"}
       %span.navbar-toggler-icon
     #navbarSupportedContent.collapse.navbar-collapse
-      %ul.navbar-nav.mb-2.mb-lg-0
-        %li.nav-item.dropdown
-          %a.nav-link.dropdown-toggle{"aria-expanded" => "false", "data-bs-toggle" => "dropdown", :href => "#", :role => "button"} Admin
-          = render "layouts/nav"
-      = render "layouts/user_nav" if current_user
+      %ul.navbar-nav.me-auto.mb-2.mb-lg-0
+        %li.nav-item= link_to "Dashboard", root_path, class: ["nav-link", ("active" if controller_name == "home" && action_name == "index")]
+        %li.nav-item= link_to "Executions", :executions, class: ["nav-link", ("active" if controller_name == "executions")]
+        %li.nav-item= link_to "Plans", :plans, class: ["nav-link", ("active" if %w[plans routines].include?(controller_name))]
+        %li.nav-item= link_to "Applications", :applications, class: ["nav-link", ("active" if controller_name == "applications")]
+        %li.nav-item= link_to "Execution Methods", :execution_methods, class: ["nav-link", ("active" if controller_name == "execution_methods")]
+        %li.nav-item= link_to "Users", :users, class: ["nav-link", ("active" if controller_name == "users")]
+
+      %ul.navbar-nav.ms-auto.mb-2.mb-lg-0.align-items-lg-center
+        %li.nav-item= link_to "Jobs", "/home/jobs", class: "nav-link"
+        %li.nav-item
+          %button.btn.btn-link.nav-link{type: "button", title: "Toggle color theme", "aria-label" => "Toggle color theme", data: {controller: "theme", action: "theme#toggle"}}
+            %i.bi.bi-moon-stars{data: {"theme-target" => "moonIcon"}}
+            %i.bi.bi-sun.d-none{data: {"theme-target" => "sunIcon"}}
+        - if current_user
+          %li.nav-item.dropdown
+            %a.nav-link.dropdown-toggle{"aria-expanded" => "false", "data-bs-toggle" => "dropdown", :href => "#", :role => "button"}
+              %i.bi.bi-person-circle.me-1
+              = current_user.username.presence || current_user.email
+            %ul.dropdown-menu.dropdown-menu-end
+              %li
+                = link_to "/home/profile", class: "dropdown-item" do
+                  %i.bi.bi-person.me-2
+                  Profile
+                  %span.text-muted= "(#{current_user.timezone})"
+              %li
+                %hr.dropdown-divider
+              %li
+                = link_to "/home/controls", class: "dropdown-item" do
+                  %i.bi.bi-sliders.me-2
+                  Controls
+              %li
+                = link_to "/home/info", class: "dropdown-item" do
+                  %i.bi.bi-info-circle.me-2
+                  Information
+              %li
+                %hr.dropdown-divider
+              %li
+                = link_to destroy_user_session_path, class: "dropdown-item", data: {turbo_method: :delete} do
+                  %i.bi.bi-box-arrow-right.me-2
+                  Logout

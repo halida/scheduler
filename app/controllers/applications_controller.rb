@@ -1,5 +1,4 @@
 class ApplicationsController < SimpleController
-  set_tab :applications, :nav
 
   def index
     @items = Scheduler::Searcher.applications(@items, params)

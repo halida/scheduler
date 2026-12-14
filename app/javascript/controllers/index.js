@@ -4,3 +4,17 @@
 
 import { application } from "./application"
 
+import CronPreviewController from "./cron_preview_controller"
+application.register("cron-preview", CronPreviewController)
+
+import JsonParamsController from "./json_params_controller"
+application.register("json-params", JsonParamsController)
+
+import RefreshController from "./refresh_controller"
+application.register("refresh", RefreshController)
+
+import SearchController from "./search_controller"
+application.register("search", SearchController)
+
+import ThemeController from "./theme_controller"
+application.register("theme", ThemeController)

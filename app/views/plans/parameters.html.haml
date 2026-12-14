@@ -1,0 +1,8 @@
+= turbo_frame_tag "data-modal-frame" do
+  %h5.mb-3
+    Parameters — Plan
+    = link_to "##{@item.id} #{@item.title}", @item, data: {turbo_frame: "_top"}
+  - if @item.parameters.present?
+    = render "shared/hash_as_table", data: @item.parameters
+  - else
+    %p.text-muted.mb-0 No parameters.

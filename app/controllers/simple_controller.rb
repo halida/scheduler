@@ -48,7 +48,7 @@ class SimpleController < ApplicationController
   end
 
   def set_breadcrumbs
-    add_breadcrumb self.class_title, File.join('/', self.controller_path)
+    add_breadcrumb self.controller_name.humanize.titleize, File.join('/', self.controller_path)
     case params[:action]
     when "new", "create"
       add_breadcrumb "new", File.join('/', self.controller_path, 'new')

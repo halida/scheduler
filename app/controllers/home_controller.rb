@@ -2,10 +2,16 @@ class HomeController < ApplicationController
   before_action :set_breadcrumbs
 
   def index
-    set_tab :dashboard, :nav
     self.check_during([Date.today, Date.today])
     params[:display_as] ||= 'day'
     @executions = self.search_executions(Execution.all).preload(plan: :application)
+
+    today = Execution.during(@begin_date, @begin_date + 1.day)
+    @stats = {
+      today: today.count,
+      active: Execution.where(status: [:calling, :generating]).count,
+      errors: today.where(status: Execution::ERROR_STATUS).count,
+    }
   end
 
   def info
@@ -47,7 +53,8 @@ class HomeController < ApplicationController
   protected
 
   def set_breadcrumbs
-    add_breadcrumb self.action_name, self.url_for
+    name = self.action_name == "index" ? "Dashboard" : self.action_name.humanize
+    add_breadcrumb name, self.url_for
   end
 
 end

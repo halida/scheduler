@@ -1,5 +1,10 @@
 class ExecutionMethodsController < SimpleController
-  set_tab :execution_methods, :nav
+  def index
+    if params[:keyword].present?
+      @items = @items.where("title like ?", "%#{params[:keyword]}%")
+    end
+    super
+  end
 
   def show
     @items = Scheduler::Searcher.plans(@item.plans, params)

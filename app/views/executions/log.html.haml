@@ -1,0 +1,8 @@
+= turbo_frame_tag "data-modal-frame" do
+  %h5.mb-3
+    Log — Execution
+    = link_to "##{@item.id}", @item, data: {turbo_frame: "_top"}
+  - if @item.log.present?
+    %pre.bg-body-tertiary.p-3.rounded.overflow-auto.mb-0= @item.log
+  - else
+    %p.text-muted.mb-0 No log.

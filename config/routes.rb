@@ -34,13 +34,20 @@ Rails.application.routes.draw do
   resources :plans do
     member do
       get :executions
+      get :parameters
       post :op
     end
   end
   resources :execution_methods
-  resources :routines
+  resources :routines do
+    collection do
+      post :preview
+    end
+  end
   resources :executions do
     member do
+      get :result
+      get :log
       post :op
     end
   end

@@ -1,5 +1,6 @@
-%table.table.table-bordered.table-sm
-  - data.each do |k, v|
-    %tr
-      %th= k
-      %td= v
+%table.table.table-sm.mb-0
+  %tbody
+    - data.each do |k, v|
+      %tr
+        %th.w-25{scope: "row"}= k
+        %td= v

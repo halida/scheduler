@@ -1,8 +1,9 @@
-%table.table.table-bordered.table-sm.plan-list
-  = render "list_header"
-  = render "item", item: @item
+.table-responsive.mb-3
+  %table.table.table-hover.align-middle.mb-0
+    = render "plans/list_header"
+    %tbody
+      = render "plans/item", item: @item
 
-= bootstrap_tabs_tag namespace: :plan, kind: :tab do |tab|
-  = tab.schedules "Schedules", @item
-  = tab.executions "Executions", [:executions, @item]
-.mb-2
+%ul.nav.nav-tabs.mb-3
+  %li.nav-item= link_to "Schedules", @item, class: ["nav-link", ("active" if action_name == "show")]
+  %li.nav-item= link_to "Executions", [:executions, @item], class: ["nav-link", ("active" if action_name == "executions")]

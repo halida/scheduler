@@ -1,0 +1,9 @@
+#dataModal.modal.fade{tabindex: "-1", aria: {labelledby: "dataModalLabel", hidden: true}}
+  .modal-dialog.modal-lg.modal-dialog-scrollable
+    .modal-content
+      .modal-header
+        %h5#dataModalLabel.modal-title Data
+        %button.btn-close{type: "button", "aria-label" => "Close", data: {bs: {dismiss: "modal"}}}
+      .modal-body
+        = turbo_frame_tag "data-modal-frame" do
+          %span.text-muted Loading...

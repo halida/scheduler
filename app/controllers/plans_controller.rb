@@ -1,19 +1,21 @@
 class PlansController < SimpleController
-  set_tab :plans, :nav
 
   def index
     @items = Scheduler::Searcher.plans(@items, params)
   end
 
   def show
-    set_tab :schedules, :plan
     self.check_during([Date.today-1.day, Date.today+4.day])
   end
 
   def executions
-    set_tab :executions, :plan
     self.check_during([Date.today-1.day, Date.today+4.day])
     @executions = search_executions(@item.executions)
+  end
+
+  # Turbo Frame fragment for the shared data modal (no layout).
+  def parameters
+    render layout: false
   end
 
   def op

@@ -435,7 +435,6 @@ GEM
       attr_required (>= 0.0.5)
       faraday (~> 2.0)
       faraday-follow_redirects
-    tabs_on_rails (3.0.0)
     temple (0.10.3)
     thor (1.3.2)
     thruster (0.1.10)
@@ -528,7 +527,6 @@ DEPENDENCIES
   solid_queue
   stackprof
   stimulus-rails
-  tabs_on_rails
   thruster
   turbo-rails
   tzinfo-data

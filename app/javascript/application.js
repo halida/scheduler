@@ -3,12 +3,17 @@ import "@hotwired/turbo-rails"
 import "./controllers"
 import * as bootstrap from "bootstrap"
 
-document.addEventListener("turbo:load", function() {
-    // bootstrap tooltip
-    const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
-    const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+// (Re)initialize Bootstrap tooltips/popovers. Frame loads (search, modal,
+// pagination) inject new DOM after turbo:load, so listen to both events.
+// getOrCreateInstance makes re-initialization on repeated events safe.
+function initBootstrapEnhancements() {
+  document
+    .querySelectorAll('[data-bs-toggle="tooltip"]')
+    .forEach((el) => bootstrap.Tooltip.getOrCreateInstance(el))
+  document
+    .querySelectorAll('[data-bs-toggle="popover"]')
+    .forEach((el) => bootstrap.Popover.getOrCreateInstance(el))
+}
 
-    const popoverTriggerList = document.querySelectorAll('[data-bs-toggle="popover"]')
-    const popoverList = [...popoverTriggerList].map(popoverTriggerEl => new bootstrap.Popover(popoverTriggerEl))
-
-})
+document.addEventListener("turbo:load", initBootstrapEnhancements)
+document.addEventListener("turbo:frame-load", initBootstrapEnhancements)

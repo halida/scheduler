@@ -1,5 +1,5 @@
 !!!
-%html
+%html{lang: "en", "data-bs-theme" => "light"}
   %head
     %meta{:content => "text/html; charset=UTF-8", "http-equiv" => "Content-Type"}/
     %title= content_for(:title) || "Scheduler"
@@ -10,19 +10,26 @@
     = csp_meta_tag
     = yield :head
     = favicon_link_tag 'icon.png', type: 'image/png'
-
-    = javascript_include_tag "application", "data-turbo-track": "reload", type: "module"
+    :javascript
+      try {
+        var theme = localStorage.getItem('scheduler-theme');
+        if (!theme) { theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
+        document.documentElement.dataset.bsTheme = theme;
+      } catch (e) {}
     = stylesheet_link_tag "application", "data-turbo-track": "reload"
+    = javascript_include_tag "application", "data-turbo-track": "reload", type: "module"
   %body
     = render "layouts/nav_outter"
 
-    .container
-      .content.mt-1{style: "min-height: 600px"}
-        = render_breadcrumbs
-        = bootstrap_flash
-        = yield
-      %footer
-        %hr/
+    %main.container-fluid.px-3.px-lg-4.py-3
+      = render_breadcrumbs
+      = bootstrap_flash
+      = yield
+
+    %footer.container-fluid.px-3.px-lg-4.pb-3
+      %hr/
+      .text-muted.small
         = link_to "Scheduler", "https://github.com/halida/scheduler", target: :_blank
-        developed by
-        \#{link_to "linjunhalida", "http://blog.linjunhalida.com/", target: :_blank}
+        · internal scheduling service
+
+    = render "layouts/data_modal"
