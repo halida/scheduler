@@ -1,2 +1,3 @@
-= render "executions/search", items: @items
-= render "executions/list", items: @items
+= turbo_frame_tag "executions-list" do
+  = render "executions/search", items: @items
+  = render "executions/list", items: @items

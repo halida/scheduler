@@ -1,12 +1,15 @@
-.form-block
-  = simple_form_for @item, as: :item do |f|
-    = form_errors(f)
+.row
+  .col-lg-9.col-xxl-6
+    .card.mb-3
+      .card-body
+        = simple_form_for @item, as: :item do |f|
+          = form_errors(f)
 
-    = f.input :title
-    = f.input :execution_type, collection: @item.class.execution_types.keys
-    = f.input :parameters_text, as: :text
-    = f.input :enabled
+          = f.input :title
+          = f.input :execution_type, collection: @item.class.execution_types.keys
+          = render "shared/parameters_field", f: f
+          = f.input :enabled, wrapper: :custom_boolean_switch
 
-    .mb-2
-      = f.submit "Submit", class: 'btn btn-success'
-      = link_to "Cancel", :execution_methods, class: 'btn btn-outline-primary'
+          .d-flex.gap-2
+            = f.submit "Submit", class: "btn btn-primary"
+            = link_to "Cancel", :execution_methods, class: "btn btn-outline-secondary"

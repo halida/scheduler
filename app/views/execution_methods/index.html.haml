@@ -1,10 +1,21 @@
-.p.mb-2
-  = link_to "New", [:new, :execution_method], class: 'btn btn-outline-primary'
+= turbo_frame_tag "execution-methods-list" do
+  .d-flex.flex-wrap.gap-2.align-items-center.mb-3
+    = link_to [:new, :execution_method], class: "btn btn-primary" do
+      %i.bi.bi-plus-lg.me-1
+      New Execution Method
+    = form_tag url_for, method: :get, class: "d-flex", data: {controller: "search"} do
+      .input-group
+        %span.input-group-text
+          %i.bi.bi-search
+        = text_field_tag :keyword, params[:keyword], placeholder: "Search by title", class: "form-control", data: {action: "input->search#debounced"}
+      = submit_tag "Search", class: "btn btn-outline-primary ms-2"
 
-= bootstrap_will_paginate @items
+  = bootstrap_will_paginate @items
 
-%table.table.table-bordered.table-sm
-  = render "list_header"
-  = render partial: "item", collection: @items
+  .table-responsive
+    %table.table.table-hover.align-middle.mb-0
+      = render "list_header"
+      %tbody
+        = render partial: "item", collection: @items
 
-= bootstrap_will_paginate @items
+  = bootstrap_will_paginate @items

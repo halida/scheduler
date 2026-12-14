@@ -1,12 +1,15 @@
-= bootstrap_will_paginate items if items.respond_to?(:total_pages)
-.clearfix
+= bootstrap_will_paginate items
 
 - if items.present?
-  %table.table.table-bordered.table-sm
-    = render "executions/list_header"
-    = render partial: "executions/item", collection: items
+  .table-responsive
+    %table.table.table-hover.align-middle.mb-0
+      = render "executions/list_header"
+      %tbody
+        = render partial: "executions/item", collection: items
 - else
-  .well.align-center
-    %h4= "No Items"
+  .card
+    .card-body.text-center.text-muted.py-4
+      %i.bi.bi-inbox.fs-3.d-block.mb-2
+      No executions found.
 
-= bootstrap_will_paginate items if items.respond_to?(:total_pages)
+= bootstrap_will_paginate items

@@ -1,43 +1,38 @@
 %tr
-  %td= link_to "##{item.id}", item
-  %td
-    .p= link_to item.plan.title, item.plan
-    - if item.routine
-      .text-muted= Scheduler::Schedule.description(item.routine.config)
-  %td= format_time item.scheduled_at
-  %td
+  %td.text-nowrap
+    = link_to "##{item.id}", item, class: "fw-semibold"
     - if item.timeout_at
-      .text-muted.float-end.cursor-pointer
-        %icon.glyphicon.glyphicon-hourglass{title: "Timeout at #{format_time item.timeout_at}"}
-    .p= format_time item.started_at
+      .small.text-muted{title: "Timeout at #{format_time item.timeout_at}"}
+        %i.bi.bi-hourglass-split.me-1
+        Timeout
+  %td
+    %div= link_to item.plan.title, item.plan
+    - if item.plan.application_id
+      .small.text-muted= item.plan.application.name
+    - if item.routine
+      .small.text-muted= Scheduler::Schedule.description(item.routine.config)
+  %td.text-nowrap= format_time item.scheduled_at
+  %td.text-nowrap
+    %div= format_time item.started_at
     - if item.done? and item.finished_at.present?
-      .p= "Spend #{(item.finished_at - item.started_at).round(2) }s"
-  %td
-    = execution_status(item)
-  %td
+      .small.text-muted= "Spend #{(item.finished_at - item.started_at).round(2)}s"
+  %td= execution_status(item)
+  %td.text-nowrap
     - if item.token.present?
-      %button.btn.btn-link.ps-0.btn-sm{type: :button, data: {bs: {content: item.token, toggle: :popover, placement: :bottom}}} Token
-
+      = token_button(item.token, "Token")
     - else
-      %span.text-muted No Token
-    \/
+      %span.text-muted.small No Token
+    %span.text-muted /
     - if item.result.present?
-      = render "shared/dialog_data", id: "item-result-#{item.id}", name: :Result, data: JSON.pretty_generate(item.result_data)
+      = data_modal_link "Result", result_execution_path(item)
     - else
-      %span.text-muted No Result
-    \/
+      %span.text-muted.small No Result
+    %span.text-muted /
     - if item.log.present?
-      = render "shared/dialog_data", id: "item-log-#{item.id}", name: :Log, data: item.log
+      = data_modal_link "Log", log_execution_path(item)
     - else
-      %span.text-muted No Log
-
-  %td
-    .btn-group.btn-group-sm.float-end{role: "group"}
-      %button.btn.btn-light.btn-sm.dropdown-toggle{type: :button, data: {bs: {toggle: :dropdown}}}
-
-      %ul.dropdown-menu
-        - Scheduler::Workflow::Execution::OPS.each do |name, desc|
-          %li= link_to name.to_s.humanize, [:op, item, type: name], class: "dropdown-item", data: {turbo_method: :post, turbo_confirm: "#{name.to_s.humanize}: #{desc}"}
-        %li
-          %hr.dropdown-divider
-        %li= link_to "Delete", item, class: "dropdown-item", data: {turbo_method: :delete, turbo_confirm: "Are you sure to delete this?"}
+      %span.text-muted.small No Log
+  %td.text-end
+    - op_links = Scheduler::Workflow::Execution::OPS.map { |name, desc| {label: name.to_s.humanize, path: [:op, item, type: name], data: {turbo_method: :post, turbo_confirm: "#{name.to_s.humanize}: #{desc}"}} }
+    - op_links << :divider << {label: "Delete", path: item, data: {turbo_method: :delete, turbo_confirm: "Are you sure to delete this?"}}
+    = ops_dropdown(op_links)

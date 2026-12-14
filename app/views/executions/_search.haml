@@ -1,51 +1,47 @@
-.mb-2
-  = form_for url_for, method: :get, html: {id: "search-executions"} do |f|
+.card.mb-3
+  .card-body
+    = form_for url_for, method: :get, html: {id: "search-executions", data: {controller: "search"}} do |f|
 
-    .mb-2
-      Display as
-      .btn-group{role: "group"}
-        %button.btn.btn-light.dropdown-toggle{type: :button, data: {bs: {toggle: :dropdown}}}
-          = Scheduler::Searcher::EXECUTION_DISPLAY_AS[@display_as]
-        %ul.dropdown-menu
-          - Scheduler::Searcher::EXECUTION_DISPLAY_AS.each do |name, title|
-            - next if name == @display_as
-            %li= link_to title, url_for(params.permit!.merge(display_as: name)), class: "dropdown-item"
+      .row.g-2.align-items-end
+        .col-md-4
+          %label.form-label{for: "keyword"} Search plans
+          = text_field_tag :keyword, params[:keyword], placeholder: "Plan title", class: "form-control", data: {action: "input->search#debounced"}
+        .col-md-4
+          %label.form-label{for: "exclude"} Exclude plans
+          .input-group
+            = text_field_tag :exclude, params[:exclude], placeholder: "Plan title", class: "form-control", data: {action: "input->search#debounced"}
+            %span.input-group-text{title: "Separate by ','", "data-bs-toggle" => "tooltip", "data-bs-placement" => "top"}
+              %i.bi.bi-question-circle
+        .col-md-2
+          %label.form-label{for: "display_as"} Display as
+          = select_tag :display_as, options_for_select(Scheduler::Searcher::EXECUTION_DISPLAY_AS.map { |name, title| [title, name] }, @display_as), class: "form-select", data: {action: "change->search#submit"}
+        .col-md-2
+          = submit_tag "Reload", class: "btn btn-outline-primary w-100"
 
-      Search
-      = text_field_tag :keyword, params[:keyword], placeholder: "Plan Title", class: "form-control", style: "display: inline; width: 130px"
-      Exclude
-      %icon.glyphicon.glyphicon-question-sign.cursor-pointer{title: "Seperate by ','"}
+      .d-flex.flex-wrap.align-items-center.gap-2.mt-3
+        %span.fw-semibold Status
+        - Execution.statuses.each_key do |status_name|
+          .form-check.form-check-inline.mb-0
+            = check_box_tag "status[]", status_name, Array(params[:status]).map(&:to_s).include?(status_name), id: "status_#{status_name}", class: "form-check-input", data: {action: "change->search#submit"}
+            %label.form-check-label{for: "status_#{status_name}"}= status_name.humanize
+        - error_count = items.where(status: Execution::ERROR_STATUS).count
+        = link_to "Errors#{error_count > 0 ? " (#{error_count})" : ""}", url_for(params.permit!.merge(status: Execution::ERROR_STATUS)), class: ["btn btn-sm", (error_count > 0 ? "btn-danger" : "btn-outline-danger")]
 
-      = text_field_tag :exclude, params[:exclude], placeholder: "Plan Title", class: "form-control", style: "display: inline; width: 130px"
-      %button.btn.btn-light.text-muted.ms-1{type: :button, data: {bs: {toggle: :collapse, target: ".search-more"}}} More
-      = submit_tag "Reload", class: 'btn btn-outline-primary'
-
-
-    - search_more = (params[:status] || []).any?(&:present?)
-    .search-more.mb-2.collapse{class: ("show" if search_more)}
-      = link_to "Errors:", url_for(status: Execution::ERROR_STATUS)
-      - error_count = items.where(status: Execution::ERROR_STATUS).count
-      %span.me-1{class: ('text-danger' if error_count > 0)}= (error_count > 0 ? error_count : "None")
-
-      %span Status
-      = select_tag :status, options_for_select(Execution.statuses.keys, params[:status]), include_blank: true, style: "width: 440px; margin: 0; vertical-align: top", multiple: true
-      = link_to "Exclude Init", url_for(params.permit!.merge(status: (params[:status].presence || Execution.statuses.keys) - ['init']))
-
-    .mb-2
       - if @display_as == 'list'
-        = select_tag :during, options_for_select([['During', '1'], ['All', '0']], (@during ? '1' : '0')), class: 'form-control', style: "width: 100px; display: inline", onchange: "document.getElementById('during-block').classList.toggle('show')"
-        %span#during-block.collapse{class: ("show" if @during)}
-          = render "shared/during"
-          Or
-          = link_to "Today", url_for(begin_date: Date.today.strftime("%Y-%m-%d"), finish_date: Date.today.strftime("%Y-%m-%d"))
-          ,
-          = link_to "This week", url_for(begin_date: Date.today.beginning_of_week.strftime("%Y-%m-%d"), finish_date: Date.today.end_of_week.strftime("%Y-%m-%d"))
+        .d-flex.flex-wrap.align-items-center.gap-2.mt-3
+          %label.form-label.mb-0{for: "during"} During
+          = select_tag :during, options_for_select([['During', '1'], ['All', '0']], (@during ? '1' : '0')), class: "form-select w-auto", data: {action: "change->search#submit"}
+          - if @during
+            = render "shared/during"
+            %span.text-muted Or
+            = link_to "Today", url_for(params.permit!.merge(begin_date: Date.today.strftime("%Y-%m-%d"), finish_date: Date.today.strftime("%Y-%m-%d"))), class: "btn btn-link btn-sm p-0"
+            = link_to "This week", url_for(params.permit!.merge(begin_date: Date.today.beginning_of_week.strftime("%Y-%m-%d"), finish_date: Date.today.end_of_week.strftime("%Y-%m-%d"))), class: "btn btn-link btn-sm p-0"
 
       - if @display_as == 'day'
-        = link_to url_for(params.merge(begin_date: (@begin_date - 1.day).strftime("%Y-%m-%d"))), title: "-1 day" do
-          %i.bi.bi-arrow-left
-        = text_field_tag :begin_date, @begin_date.strftime("%Y-%m-%d"), data: {"date-format" => "yyyy-mm-dd"}, style: 'display: inline; width: 110px; margin: 0', class: "date-picker form-control", onchange: "this.form.submit()"
-        = link_to url_for(params.merge(begin_date: (@begin_date + 1.day).strftime("%Y-%m-%d"))), title: "+1 day" do
-          %i.bi.bi-arrow-right
-        \/
-        = link_to "Detail", [:executions, {begin_date: @begin_date.strftime("%Y-%m-%d"), finish_date: @begin_date.strftime("%Y-%m-%d")}]
+        .d-flex.flex-wrap.align-items-center.gap-2.mt-3
+          = link_to url_for(params.permit!.merge(begin_date: (@begin_date - 1.day).strftime("%Y-%m-%d"))), class: "btn btn-outline-secondary btn-sm", title: "-1 day" do
+            %i.bi.bi-arrow-left
+          = text_field_tag :begin_date, @begin_date.strftime("%Y-%m-%d"), type: "date", class: "form-control w-auto d-inline-block", "aria-label" => "Day", data: {action: "change->search#submit"}
+          = link_to url_for(params.permit!.merge(begin_date: (@begin_date + 1.day).strftime("%Y-%m-%d"))), class: "btn btn-outline-secondary btn-sm", title: "+1 day" do
+            %i.bi.bi-arrow-right
+          = link_to "Detail", [:executions, {begin_date: @begin_date.strftime("%Y-%m-%d"), finish_date: @begin_date.strftime("%Y-%m-%d")}], class: "btn btn-link btn-sm p-0"

@@ -1,9 +1,7 @@
-.p
-  - case em.execution_type
-  - when "ruby"
-    %span{title: "Code", style: "background: #ddd"}= em.parameters[:code]
-  - when "http"
-    %span{title: "Site"}= em.parameters[:site]
-  - else
-    - if em.parameters.present?
-      = render "shared/dialog_data", id: "item-parameters-#{em.id}", name: :Parameters, data: hash_as_table(em.parameters)
+- case em.execution_type
+- when "ruby"
+  - if em.parameters[:code].present?
+    .small.font-monospace.truncate-2{title: em.parameters[:code]}= em.parameters[:code]
+- when "http"
+  - if em.parameters[:site].present?
+    .small= link_to em.parameters[:site], em.parameters[:site], target: :_blank, rel: "noopener"

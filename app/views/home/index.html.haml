@@ -1,15 +1,38 @@
-%h1 Dashboard
+- content_for :head do
+  %meta{name: "turbo-refresh-method", content: "morph"}/
+  %meta{name: "turbo-refresh-scroll", content: "preserve"}/
 
-.row
-  .col-md-8
-    = render "executions/search", items: @executions
-    = render "executions/list", items: @executions
+%div{data: {controller: "refresh", "refresh-interval-value" => 60000}}
+  %h1.mb-3 Dashboard
 
-  .col-md-4
-    %table.table.table-bordered.table-sm
-      %tr
-        %th Last checked at
-        %th Next check create executions
-      %tr
-        %td= format_time Scheduler::Lib.read_cache(:checked_at)
-        %td= format_time Scheduler::Lib.read_cache(:expired_create_executions)
+  - stat_cards = [{label: "Executions today", value: @stats[:today], icon: "bi-calendar-day", path: executions_path(begin_date: Date.today.strftime("%Y-%m-%d"), finish_date: Date.today.strftime("%Y-%m-%d"))},
+    {label: "Active (calling / generating)", value: @stats[:active], icon: "bi-arrow-repeat", path: executions_path(status: [:calling, :generating])},
+    {label: "Errors / timeouts today", value: @stats[:errors], icon: "bi-exclamation-triangle", path: executions_path(status: Execution::ERROR_STATUS, begin_date: Date.today.strftime("%Y-%m-%d"), finish_date: Date.today.strftime("%Y-%m-%d")), danger: @stats[:errors] > 0}]
+  .row.g-3.mb-3
+    - stat_cards.each do |card|
+      .col-md-4
+        = link_to card[:path], class: "card h-100 text-decoration-none" do
+          .card-body.d-flex.align-items-center.gap-3
+            %i.bi.fs-3{class: [card[:icon], (card[:danger] ? "text-danger" : "text-primary")]}
+            %div
+              .fs-3.fw-semibold.lh-1{class: ("text-danger" if card[:danger])}= card[:value]
+              .text-muted.small= card[:label]
+
+  .row.g-3
+    .col-xl-8
+      = turbo_frame_tag "dashboard-executions" do
+        = render "executions/search", items: @executions
+        = render "executions/list", items: @executions
+
+    .col-xl-4
+      .card
+        .card-header Scheduler status
+        .card-body
+          %dl.row.mb-0
+            %dt.col-6 Last checked at
+            %dd.col-6= format_time(Scheduler::Lib.read_cache(:checked_at)) || "—"
+            %dt.col-6 Next execution check
+            %dd.col-6= format_time(Scheduler::Lib.read_cache(:expired_create_executions)) || "—"
+          .text-muted.small.mt-2
+            %i.bi.bi-arrow-repeat.me-1
+            Auto-refreshes every minute.

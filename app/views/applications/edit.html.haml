@@ -1,11 +1,14 @@
-.form-block
-  = simple_form_for @item, as: :item do |f|
-    = form_errors(f)
+.row
+  .col-lg-9.col-xxl-6
+    .card.mb-3
+      .card-body
+        = simple_form_for @item, as: :item do |f|
+          = form_errors(f)
 
-    = f.input :name
-    = f.input :description
-    = f.input :enabled
+          = f.input :name
+          = f.input :description, input_html: {rows: 4}
+          = f.input :enabled, wrapper: :custom_boolean_switch
 
-    .mb-2
-      = f.submit "Submit", class: 'btn btn-success'
-      = link_to "Cancel", :applications, class: 'btn btn-outline-primary'
+          .d-flex.gap-2
+            = f.submit "Submit", class: "btn btn-primary"
+            = link_to "Cancel", :applications, class: "btn btn-outline-secondary"

@@ -1,13 +1,16 @@
-%table.table.table-bordered.table-sm
-  - @info.each do |category, h|
-    %tr
-      %th= category
-      %td
-    - h.each do |k, v|
-      %tr
-        %td= k
-        %td
-          - if v.kind_of?(Hash)
-            %pre= JSON.pretty_generate(v)
-          - else
-            = v
+%h1.mb-3 Information
+
+- @info.each do |category, h|
+  .card.mb-3
+    .card-header= category
+    .table-responsive
+      %table.table.table-sm.mb-0
+        %tbody
+          - h.each do |k, v|
+            %tr
+              %th.w-25{scope: "row"}= k
+              %td
+                - if v.kind_of?(Hash)
+                  %pre.bg-body-tertiary.p-2.rounded.overflow-auto.mb-0= JSON.pretty_generate(v)
+                - else
+                  = v

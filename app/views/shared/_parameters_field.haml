@@ -1,0 +1,8 @@
+%div{data: {controller: "json-params"}}
+  = f.input :parameters_text, as: :text, label: "Parameters (JSON)",
+    input_html: {rows: 10, class: "font-monospace", data: {"json-params-target" => "input", action: "input->json-params#validate"}}
+  .d-flex.justify-content-between.align-items-start.mb-3
+    %div.form-text{data: {"json-params-target" => "hint"}} Empty means no parameters.
+    %button.btn.btn-sm.btn-outline-secondary{type: "button", data: {action: "json-params#format"}}
+      %i.bi.bi-braces.me-1
+      Format JSON

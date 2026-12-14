@@ -1,7 +1,9 @@
 = bootstrap_will_paginate items
 
-%table.table.table-bordered.table-sm.plan-list
-  = render "plans/list_header"
-  = render partial: "plans/item", collection: items
+.table-responsive
+  %table.table.table-hover.align-middle.mb-0
+    = render "plans/list_header"
+    %tbody
+      = render partial: "plans/item", collection: items
 
 = bootstrap_will_paginate items

@@ -1,8 +1,8 @@
-.mb-2
-  = form_for url_for, method: :get do |f|
-    = render "shared/during"
-    Or
-    = link_to "This week", url_for(begin_date: Date.today.beginning_of_week.strftime("%Y-%m-%d"), finish_date: Date.today.end_of_week.strftime("%Y-%m-%d"))
-    ,
-    = link_to "Today", url_for(begin_date: Date.today.strftime("%Y-%m-%d"), finish_date: Date.today.strftime("%Y-%m-%d"))
-    = submit_tag "Search", class: 'btn btn-outline-primary'
+.card.mb-3
+  .card-body
+    = form_for url_for, method: :get, class: "d-flex flex-wrap align-items-center gap-2" do |f|
+      = render "shared/during"
+      %span.text-muted Or
+      = link_to "This week", url_for(begin_date: Date.today.beginning_of_week.strftime("%Y-%m-%d"), finish_date: Date.today.end_of_week.strftime("%Y-%m-%d")), class: "btn btn-link btn-sm p-0"
+      = link_to "Today", url_for(begin_date: Date.today.strftime("%Y-%m-%d"), finish_date: Date.today.strftime("%Y-%m-%d")), class: "btn btn-link btn-sm p-0"
+      = submit_tag "Search", class: "btn btn-outline-primary btn-sm"

@@ -1,18 +1,22 @@
-.p= render "during"
+= render "during"
 
 - schedules = @item.workflow.get_schedules_with_execution_during(@begin_date, @finish_date+1.day)
-%table.table.table-bordered.table-sm
-  %tr
-    %th Scheduled Time
-    %th Execution
-    %th Scheduled at
-    %th Executed at
-    %th Status
-    - schedules.each do |schedule|
+
+.table-responsive
+  %table.table.table-hover.align-middle.mb-0
+    %thead
       %tr
-        %td{rowspan: [schedule.executions.count, 1].max}
-          = format_time schedule.at
-          = render "schedule_execution", e: schedule.executions.first
-      - if schedule.executions.present?
-        - schedule.executions[1..-1].each do |e|
-          %tr= render "schedule_execution", e: e
+        %th{scope: "col"} Scheduled Time
+        %th{scope: "col"} Execution
+        %th{scope: "col"} Scheduled at
+        %th{scope: "col"} Executed at
+        %th{scope: "col"} Status
+    %tbody
+      - schedules.each do |schedule|
+        %tr
+          %td{rowspan: [schedule.executions.count, 1].max}
+            = format_time schedule.at
+            = render "schedule_execution", e: schedule.executions.first
+        - if schedule.executions.present?
+          - schedule.executions[1..-1].each do |e|
+            %tr= render "schedule_execution", e: e

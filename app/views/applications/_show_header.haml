@@ -1,3 +1,5 @@
-%table.table.table-bordered.table-sm.plan-list
-  = render "list_header"
-  = render "item", item: @item
+.table-responsive.mb-3
+  %table.table.table-hover.align-middle.mb-0
+    = render "applications/list_header"
+    %tbody
+      = render "applications/item", item: @item

@@ -1,4 +1,6 @@
-.p.mb-2
-  = link_to "New", [:new, :user], class: 'btn btn-outline-primary'
+.d-flex.flex-wrap.gap-2.align-items-center.mb-3
+  = link_to [:new, :user], class: "btn btn-primary" do
+    %i.bi.bi-plus-lg.me-1
+    New User
 
 = render "list", items: @items

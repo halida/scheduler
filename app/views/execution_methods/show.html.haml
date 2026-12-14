@@ -1,8 +1,10 @@
-%h3 Execution Method
+%h2.fs-5 Execution Method
 
-%table.table.table-bordered.table-sm
-  = render "list_header"
-  = render "item", item: @item
+.table-responsive.mb-3
+  %table.table.table-hover.align-middle.mb-0
+    = render "list_header"
+    %tbody
+      = render "item", item: @item
 
-%h4 Plans
+%h2.fs-5 Plans
 = render "plans/list", items: @items

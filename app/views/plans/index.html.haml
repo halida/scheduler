@@ -1,8 +1,13 @@
-.mb-2.float-start
-  = form_tag url_for, method: :get do
-    = link_to "New", [:new, :plan], class: 'btn btn-outline-primary'
-    %span.py-2
-    = text_field_tag :keyword, params[:keyword], placeholder: "Title", class: "form-control", style: "display: inline; width: 200px"
-    = submit_tag "Search", class: "btn btn-primary"
+= turbo_frame_tag "plans-list" do
+  .d-flex.flex-wrap.gap-2.align-items-center.mb-3
+    = link_to [:new, :plan], class: "btn btn-primary" do
+      %i.bi.bi-plus-lg.me-1
+      New Plan
+    = form_tag url_for, method: :get, class: "d-flex", data: {controller: "search"} do
+      .input-group
+        %span.input-group-text
+          %i.bi.bi-search
+        = text_field_tag :keyword, params[:keyword], placeholder: "Search by title", class: "form-control", data: {action: "input->search#debounced"}
+      = submit_tag "Search", class: "btn btn-outline-primary ms-2"
 
-= render "list", items: @items
+  = render "list", items: @items

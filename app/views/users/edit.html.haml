@@ -1,15 +1,15 @@
-.form-block
-  = simple_form_for @item, as: :item do |f|
-    = form_errors(f)
+.row
+  .col-lg-9.col-xxl-6
+    .card.mb-3
+      .card-body
+        = simple_form_for @item, as: :item do |f|
+          = form_errors(f)
 
-    = f.input :username
-    = f.input :email
-    = render "profile", f: f
-    = f.input :status, collection: ['active', 'locked']
-    -# %hr
-    -# = f.input :password
-    -# = f.input :password_confirmation
+          = f.input :username
+          = f.input :email
+          = render "profile", f: f
+          = f.input :status, collection: ['active', 'locked']
 
-    .mb-2
-      = f.submit "Submit", class: 'btn btn-success'
-      = link_to "Cancel", :users, class: 'btn btn-outline-primary'
+          .d-flex.gap-2
+            = f.submit "Submit", class: "btn btn-primary"
+            = link_to "Cancel", :users, class: "btn btn-outline-secondary"

@@ -1,16 +1,19 @@
-.form-block
-  = simple_form_for @item, as: :item do |f|
-    = form_errors(f)
+.row
+  .col-lg-9.col-xxl-6
+    .card.mb-3
+      .card-body
+        = simple_form_for @item, as: :item do |f|
+          = form_errors(f)
 
-    = f.input :title
-    = f.input :description
-    = f.input :execution_method_id, collection: ExecutionMethod.where(enabled: true).pluck(:title, :id)
-    = f.input :application_id, collection: Application.where(enabled: true).pluck(:name, :id)
-    = f.input :parameters_text, as: :text
-    = f.input :waiting, label: "Waiting in seconds"
-    = f.input :enabled
-    = f.input :review_only, hint: "This plan is only for review, execution will auto mark as succeed."
+          = f.input :title
+          = f.input :description, input_html: {rows: 4}
+          = f.input :execution_method_id, collection: ExecutionMethod.where(enabled: true).pluck(:title, :id)
+          = f.input :application_id, collection: Application.where(enabled: true).pluck(:name, :id), include_blank: true
+          = render "shared/parameters_field", f: f
+          = f.input :waiting, label: "Waiting in seconds"
+          = f.input :enabled, wrapper: :custom_boolean_switch
+          = f.input :review_only, wrapper: :custom_boolean_switch, hint: "This plan is only for review, execution will auto mark as succeed."
 
-    .mb-2
-      = f.submit "Submit", class: 'btn btn-success'
-      = link_to "Cancel", :plans, class: 'btn btn-outline-primary'
+          .d-flex.gap-2
+            = f.submit "Submit", class: "btn btn-primary"
+            = link_to "Cancel", :plans, class: "btn btn-outline-secondary"

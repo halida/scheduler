@@ -1,40 +1,45 @@
-.executions-list-by-day
-  %table.table.table-bordered.table-sm
-    %tr
-      %th Hour
-      %th{style: 'width: 100%'}
-        Executions
-        .float-end
-          %button.btn.btn-sm.btn-light{type: :button, data: {bs: {toggle: :collapse, target: ".hour-executions"}}}
-            All Detail
-
-    - (0..23).each do |hour|
-      - hour_executions = items.select{|e| e.time.in_time_zone(current_user.timezone).hour == hour}.sort_by(&:time)
-      - now_hour = (@begin_date == Date.today and Time.now.in_time_zone(current_user.timezone).hour == hour)
-      - if hour_executions.present? or now_hour
-        %tr
-          %th
-            - if now_hour
-              .float-end
-                %label.label.label-success Now
-            = hour
-          %td
-            .hour-executions-header{id: "hour-executions-header-#{hour}"}
-              %button.btn.btn-sm.btn-light.text-muted.float-end{type: :button, data: {bs: {toggle: :collapse, target: ".hour-executions-#{hour}"}}} Detail
+.table-responsive
+  %table.table.table-hover.align-middle.mb-0
+    %thead
+      %tr
+        %th{scope: "col"} Hour
+        %th{scope: "col"}
+          Executions
+          .float-end
+            %button.btn.btn-sm.btn-outline-secondary{type: "button", "data-bs-toggle" => "collapse", "data-bs-target" => ".hour-executions"}
+              All Detail
+    %tbody
+      - (0..23).each do |hour|
+        - hour_executions = items.select{|e| e.time.in_time_zone(current_user.timezone).hour == hour}.sort_by(&:time)
+        - now_hour = (@begin_date.to_date == Date.today and Time.now.in_time_zone(current_user.timezone).hour == hour)
+        - if hour_executions.present? or now_hour
+          %tr
+            %td.text-nowrap.fw-semibold
+              = sprintf("%02d:00", hour)
+              - if now_hour
+                %span.badge.text-bg-success.ms-1 Now
+              - if hour_executions.present?
+                %span.badge.text-bg-secondary.ms-1= hour_executions.count
+            %td
+              .d-flex.flex-wrap.align-items-center.gap-1
+                - hour_executions.each do |e|
+                  = link_to e, class: "btn btn-sm btn-outline-secondary px-1 py-0", title: "#{e.plan.title} · #{e.status.humanize} · #{format_time(e.time)}" do
+                    %i.bi.bi-gear-fill.execution-status-icon{class: "status-#{e.status}"}
+                    = format_time(e.time).strftime("%H:%M")
+                - if hour_executions.present?
+                  %button.btn.btn-sm.btn-link{type: "button", "data-bs-toggle" => "collapse", "data-bs-target" => ".hour-executions-#{hour}"} Detail
 
               - hour_executions.each do |e|
-                %button.btn.btn-sm.btn-link.float-start.p-0.me-1{type: :button, data: {bs: {toggle: :collapse, target: ".hour-executions-#{hour}"}}}
-                  %i.bi.bi-gear-fill.execution-status{class: "status-#{e.status}", title: "#{e.plan.title}, #{e.status.humanize}" }
-
                 .collapse.hour-executions{class: "hour-executions-#{hour}"}
-                  .p
-                    .float-start
-                      = link_to e, target: :_blank do
-                        - t = e.scheduled_at ? "Scheduled" : "Started"
-                        %span{class: ("text-muted" if t == 'Scheduled'), title: "#{t} at #{format_time e.time}"}= format_time(e.time).strftime("%H:%M")
-                    .float-start.ms-1
-                      .p
-                        %span.text-muted= e.plan.application.name if e.plan.application_id
-                        = e.plan.title
-                      .p.text-muted= simple_format e.plan.description
-                    .clearfix
+                  .border-top.mt-2.pt-2.pb-1
+                    .d-flex.flex-wrap.align-items-center.gap-2
+                      %span.small.text-muted= e.scheduled_at ? "Scheduled" : "Started"
+                      = link_to format_time(e.time).strftime("%H:%M"), e, class: "font-monospace"
+                      %span= link_to e.plan.title, e.plan
+                      - if e.plan.application_id
+                        %span.small.text-muted= e.plan.application.name
+                      = execution_status(e)
+                      - if e.done? and e.finished_at.present? and e.started_at.present?
+                        %span.small.text-muted= "Spend #{(e.finished_at - e.started_at).round(2)}s"
+                    - if e.plan.description.present?
+                      .small.text-muted= e.plan.description

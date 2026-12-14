@@ -1,11 +1,15 @@
-%h3 Plan
+%h2.fs-5 Plan
 
-%table.table.table-bordered.table-sm.plan-list
-  = render "plans/list_header"
-  = render "plans/item", item: @item.plan
+.table-responsive.mb-3
+  %table.table.table-hover.align-middle.mb-0
+    = render "plans/list_header"
+    %tbody
+      = render "plans/item", item: @item.plan
 
-%h3 Execution
+%h2.fs-5 Execution
 
-%table.table.table-bordered.table-sm
-  = render "executions/list_header"
-  = render partial: "executions/item", collection: [@item]
+.table-responsive
+  %table.table.table-hover.align-middle.mb-0
+    = render "executions/list_header"
+    %tbody
+      = render partial: "executions/item", collection: [@item]

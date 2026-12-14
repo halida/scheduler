@@ -1,13 +1,8 @@
-%h1 Controls
+%h1.mb-3 Controls
 
-.row
-  .col-md-8
-    %table.table.table-bordered.table-sm
-      %tr
-        %th{colspan: 2} Controls
-      - Scheduler::Controls::KINDS.each do |category, items|
-        %tr
-          %th= category.to_s.humanize
-          %td
-            - items.each do |name, desc|
-              = link_to name.to_s.humanize, [:controls, :home, type: "#{category}_#{name}"], title: desc, data: {turbo_method: :post, turbo_confirm: "Run #{category.to_s.humanize} #{name.to_s.humanize}? #{desc}"}, class: 'btn btn-outline-primary mb-1'
+- Scheduler::Controls::KINDS.each do |category, items|
+  .card.mb-3
+    .card-header= category.to_s.humanize
+    .card-body.d-flex.flex-wrap.gap-2
+      - items.each do |name, desc|
+        = link_to name.to_s.humanize, [:controls, :home, type: "#{category}_#{name}"], title: desc, class: "btn btn-outline-primary", data: {turbo_method: :post, turbo_confirm: "Run #{category.to_s.humanize} #{name.to_s.humanize}? #{desc}"}

@@ -1,55 +1,46 @@
 %tr
+  %td.text-nowrap
+    = link_to "##{item.id}", item, class: "fw-semibold"
+    .mt-1= render_enabled(item.enabled)
   %td
-    = link_to "##{item.id}", item
-    .float-end= render_enabled(item.enabled)
-  %td
-    .p
-      %strong= item.title
-      - if item.application_id
-        .p= link_to item.application.name, item.application
-    .p= simple_format item.description
+    %div.fw-semibold= link_to item.title, item
+    - if item.application_id
+      .small.text-muted= link_to item.application.name, item.application, class: "text-muted"
+    - if item.description.present?
+      .small.text-muted= simple_format item.description, {}, wrapper_tag: "div"
   %td
     - em = item.execution_method
-    .float-end{title: "Execution Type"}
-      = em.execution_type
-    .p
-      %strong= link_to em.title, em
+    .d-flex.justify-content-between.align-items-start.gap-2
+      %div= link_to em.title, em, class: "fw-semibold"
+      %span.badge.text-bg-secondary= em.execution_type
     = render "execution_methods/detail", em: em
-
-    - if item.parameters.present?
-      = render "shared/dialog_data", id: "item-parameters-#{item.id}", name: :Parameters, data: hash_as_table(item.parameters)
-    - if item.token.present?
-      %button.btn.btn-link.ps-0.btn-sm{type: :button, data: {bs: {content: item.token, toggle: :popover, placement: :bottom}}} API Token
-
-    .text-muted
+    .mt-1.d-flex.flex-wrap.gap-2.align-items-center
+      - if item.parameters.present?
+        = data_modal_link "Parameters", parameters_plan_path(item)
+      - if item.token.present?
+        = token_button(item.token, "API Token")
+    .small.text-muted.mt-1
+      %i.bi.bi-hourglass-split.me-1
       Waiting for #{item.waiting} seconds
   %td
-    %ul.list-unstyled
+    %ul.list-unstyled.mb-0
       - item.routines.each do |routine|
-        %li
+        %li.d-flex.align-items-center.gap-2.mb-1
           = render_enabled(routine.enabled)
-          = routine.timezone
-          %span{title: routine.config}
-            = link_to [:edit, routine] do
-              = Scheduler::Schedule.description(routine.config)
-              - if routine.modify != 0
-                #{routine.modify} seconds
-          .float-end
-            = link_to routine, data: {turbo_method: :delete, turbo_confirm: "Are you sure to delete this?"} do
-              %i.bi.bi-x-square
-
-      %li
-        = link_to [:new, :routine, {item: {plan_id: item.id}}], title: "New Routine" do
-          %i.bi.bi-plus-square
-
-  %td
-    .btn-group.btn-group-sm.float-end{role: "group"}
-      %button.btn.btn-light.btn-sm.dropdown-toggle{type: :button, data: {bs: {toggle: :dropdown}}}
-
-      %ul.dropdown-menu
-        - Scheduler::Workflow::Plan::OPS.each do |name, desc|
-          %li= link_to name.to_s.humanize, [:op, item, type: name], class: "dropdown-item", data: {turbo_method: :post, turbo_confirm: "#{name.to_s.humanize}: #{desc}"}
-        %li
-          %hr.dropdown-divider
-        %li= link_to "Edit", [:edit, item], class: "dropdown-item"
-        %li= link_to "Delete", item, class: "dropdown-item", data: {turbo_method: :delete, turbo_confirm: "Are you sure to delete ##{item.title}?"}
+          = link_to Scheduler::Schedule.description(routine.config), [:edit, routine], title: routine.config
+          - if routine.modify != 0
+            %span.text-muted.small #{routine.modify}s
+          %span.text-muted.small= routine.timezone
+          %span.ms-auto.text-nowrap
+            = link_to [:edit, routine], class: "btn btn-sm btn-link p-0", title: "Edit routine", "aria-label" => "Edit routine" do
+              %i.bi.bi-pencil
+            = link_to routine, class: "btn btn-sm btn-link p-0 text-danger", title: "Delete routine", "aria-label" => "Delete routine", data: {turbo_method: :delete, turbo_confirm: "Are you sure to delete this routine?"} do
+              %i.bi.bi-trash
+      %li.mt-1
+        = link_to [:new, :routine, {item: {plan_id: item.id}}], class: "btn btn-sm btn-outline-secondary", title: "New Routine" do
+          %i.bi.bi-plus-lg.me-1
+          Routine
+  %td.text-end
+    - op_links = Scheduler::Workflow::Plan::OPS.map { |name, desc| {label: name.to_s.humanize, path: [:op, item, type: name], data: {turbo_method: :post, turbo_confirm: "#{name.to_s.humanize}: #{desc}"}} }
+    - op_links << :divider << {label: "Edit", path: [:edit, item]} << {label: "Delete", path: item, data: {turbo_method: :delete, turbo_confirm: "Are you sure to delete ##{item.title}?"}}
+    = ops_dropdown(op_links)
