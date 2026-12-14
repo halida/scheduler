@@ -63,8 +63,8 @@ module ApplicationHelper
 
       type = type.to_sym
       type = :success if type == :notice
-      type = :error   if type == :alert
-      next unless [:error, :info, :success, :warning].include?(type)
+      type = :danger if [:alert, :error].include?(type)
+      next unless [:danger, :info, :success, :warning].include?(type)
 
       Array(message).each do |msg|
         inner = [

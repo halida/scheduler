@@ -71,7 +71,6 @@ end
 # form
 begin
   gem 'simple_form'
-  gem "nested_form"
 end
 
 # jobs

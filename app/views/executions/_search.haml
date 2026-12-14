@@ -33,7 +33,7 @@
 
     .mb-2
       - if @display_as == 'list'
-        = select_tag :during, options_for_select([['During', '1'], ['All', '0']], (@during ? '1' : '0')), class: 'form-control', style: "width: 100px; display: inline", onchange: "$('#during-block').collapse('toggle')"
+        = select_tag :during, options_for_select([['During', '1'], ['All', '0']], (@during ? '1' : '0')), class: 'form-control', style: "width: 100px; display: inline", onchange: "document.getElementById('during-block').classList.toggle('show')"
         %span#during-block.collapse{class: ("show" if @during)}
           = render "shared/during"
           Or
@@ -44,7 +44,7 @@
       - if @display_as == 'day'
         = link_to url_for(params.merge(begin_date: (@begin_date - 1.day).strftime("%Y-%m-%d"))), title: "-1 day" do
           %i.bi.bi-arrow-left
-        = text_field_tag :begin_date, @begin_date.strftime("%Y-%m-%d"), data: {"date-format" => "yyyy-mm-dd"}, style: 'display: inline; width: 110px; margin: 0', class: "date-picker form-control", onchange: "$('form#search-executions').submit();"
+        = text_field_tag :begin_date, @begin_date.strftime("%Y-%m-%d"), data: {"date-format" => "yyyy-mm-dd"}, style: 'display: inline; width: 110px; margin: 0', class: "date-picker form-control", onchange: "this.form.submit()"
         = link_to url_for(params.merge(begin_date: (@begin_date + 1.day).strftime("%Y-%m-%d"))), title: "+1 day" do
           %i.bi.bi-arrow-right
         \/
