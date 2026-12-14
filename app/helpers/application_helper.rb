@@ -76,7 +76,7 @@ module ApplicationHelper
   def ops_dropdown(links)
     menu_items = links.map do |link|
       if link == :divider
-        content_tag(:li, content_tag(:hr, class: "dropdown-divider"))
+        content_tag(:li, tag.hr(class: "dropdown-divider"))
       else
         html_options = { class: "dropdown-item" }
         # Row actions leave the current page (edit/show/delete/ops all

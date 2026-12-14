@@ -26,16 +26,19 @@ class UiTraversalTest < ApplicationSystemTestCase
     )
     @plan2 = Plan.create!(title: "Other report", execution_method: @em_ruby)
     @routine = @plan.routines.create!(config: "0 9 * * 1", timezone: "UTC")
+    # Anchor seeds at today noon (user timezone) so dashboard "today"
+    # stats and by-hour chips are deterministic at any run time.
+    today_noon = Date.today.in_time_zone(@user.timezone) + 12.hours
     @execution_ok = @plan.executions.create!(
-      status: :succeeded, scheduled_at: 30.minutes.ago, started_at: 29.minutes.ago,
-      finished_at: 28.minutes.ago, token: "tok-ok-123",
+      status: :succeeded, scheduled_at: today_noon, started_at: today_noon + 1.minute,
+      finished_at: today_noon + 2.minutes, token: "tok-ok-123",
       result: { ok: true }.to_json, log: "done log line",
     )
     @execution_err = @plan.executions.create!(
-      status: :error, scheduled_at: 1.hour.ago, started_at: 59.minutes.ago,
-      finished_at: 58.minutes.ago, result: { ok: false }.to_json, log: "boom log line",
+      status: :error, scheduled_at: today_noon - 1.hour, started_at: today_noon - 59.minutes,
+      finished_at: today_noon - 58.minutes, result: { ok: false }.to_json, log: "boom log line",
     )
-    @execution_calling = @plan.executions.create!(status: :calling, scheduled_at: 5.minutes.ago, token: "tok-call-456")
+    @execution_calling = @plan.executions.create!(status: :calling, scheduled_at: today_noon + 1.hour, token: "tok-call-456")
   end
 
 
@@ -280,5 +283,29 @@ class UiTraversalTest < ApplicationSystemTestCase
       assert_text '"ok": false'
     end
     shot "execution_show"
+  end
+
+  test "ops dropdown on plan detail is not clipped by responsive table" do
+    visit "/plans/#{@plan.id}"
+    find_all("button", text: "Actions").first.click
+    assert_selector ".dropdown-menu.show"
+
+    # The menu must be the topmost element at its own center point:
+    # if .table-responsive's overflow clips it, elementFromPoint there
+    # returns whatever is underneath instead of the menu.
+    visible = evaluate_script(%q{
+      (() => {
+        const m = document.querySelector('.dropdown-menu.show')
+        if (!m) return false
+        const r = m.getBoundingClientRect()
+        const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+        return !!(el && el.closest('.dropdown-menu') === m)
+      })()
+    })
+    assert visible, "dropdown menu is clipped by its container"
+    assert_selector ".dropdown-menu.show", text: "Delete"
+    assert_selector ".dropdown-menu.show hr.dropdown-divider"
+    assert_no_text '{:class=>' 
+    shot "plan_detail_dropdown"
   end
 end
