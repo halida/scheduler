@@ -48,7 +48,7 @@ class DashboardDayViewTest < ActionDispatch::IntegrationTest
       chips = row.at_css(".d-flex").element_children.map do |el|
         el["href"] || el.text.strip[0, 40]
       end
-      marker_index = chips.index { |c| c.include?("Now 12:23:30") }
+      marker_index = chips.index { |c| c == "Now 12:23" }
       assert marker_index, "expected now marker in current hour row, got: #{chips.inspect}"
       past_index = chips.index { |c| c.include?(execution_path(past)) }
       next_index = chips.index { |c| c.include?(execution_path(nxt)) }

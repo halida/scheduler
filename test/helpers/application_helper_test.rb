@@ -26,4 +26,10 @@ class ApplicationHelperTest < ActionView::TestCase
   test "relative_schedule_label returns nil for nil target" do
     assert_nil relative_schedule_label(nil, Time.current)
   end
+
+  test "now_marker shows hour and minute only, without seconds" do
+    html = now_marker(Time.zone.parse("2026-06-15 12:23:30"))
+    assert_includes html, "Now 12:23"
+    assert_not_includes html, "12:23:30"
+  end
 end

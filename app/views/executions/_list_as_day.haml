@@ -22,7 +22,7 @@
           .small.text-muted.text-uppercase.fw-semibold
             %i.bi.bi-clock.me-1
             Now
-          .fs-5.fw-semibold.font-monospace.lh-1= now.strftime("%H:%M:%S")
+          .fs-5.fw-semibold.font-monospace.lh-1= now.strftime("%H:%M")
 
         %div.flex-grow-1
           - if overdue_execution
@@ -30,7 +30,7 @@
               %i.bi.bi-exclamation-triangle-fill.me-1
               Overdue:
               = link_to overdue_execution.plan.title, overdue_execution, class: "text-danger", data: {turbo_frame: "_top"}
-              %span.small.text-muted.fw-normal= "(scheduled #{format_time(overdue_execution.time).strftime('%H:%M:%S')})"
+              %span.small.text-muted.fw-normal= "(scheduled #{format_time(overdue_execution.time).strftime('%H:%M')})"
               = countdown_span(overdue_execution.time, pending: true, css_class: "font-monospace")
             - if next_execution
               .small.text-muted.mt-1
@@ -43,7 +43,7 @@
               Next:
               = link_to next_execution.plan.title, next_execution, data: {turbo_frame: "_top"}
               = countdown_span(next_execution.time, pending: true, css_class: "font-monospace text-primary")
-              %span.small.text-muted.fw-normal= format_time(next_execution.time).strftime("%H:%M:%S")
+              %span.small.text-muted.fw-normal= format_time(next_execution.time).strftime("%H:%M")
           - else
             .text-muted
               %i.bi.bi-check-circle.me-1
@@ -104,14 +104,14 @@
                     - chip_class = "btn-outline-danger fw-semibold" if is_overdue
                     - chip_class = "btn-primary" if %w[calling generating].include?(status)
                     - chip_class = "btn-primary fw-semibold next-chip" if is_next
-                    - chip_title = "#{e.plan.title} · #{e.status.humanize} · #{format_time(e.time).strftime('%H:%M:%S')} · #{relative_schedule_label(e.time, now, pending: status == 'init')}"
+                    - chip_title = "#{e.plan.title} · #{e.status.humanize} · #{format_time(e.time).strftime('%H:%M')} · #{relative_schedule_label(e.time, now, pending: status == 'init')}"
                     - chip_title = "Next · #{chip_title}" if is_next
                     - if now_hour and not marker_rendered and e.time >= now
                       - marker_rendered = true
                       = now_marker(now)
                     = link_to e, class: "btn btn-sm px-1 py-0 font-monospace #{chip_class}", data: {turbo_frame: "_top"}, title: chip_title do
                       %i.bi.bi-gear-fill.execution-status-icon{class: "status-#{e.status}"}
-                      = format_time(e.time).strftime("%H:%M:%S")
+                      = format_time(e.time).strftime("%H:%M")
                       - if is_next
                         %span.visually-hidden Next execution
                   - if now_hour and not marker_rendered
@@ -130,7 +130,7 @@
                     .border-top.mt-2.pt-2.pb-1
                       .d-flex.flex-wrap.align-items-center.gap-2
                         %span.small.text-muted= e.scheduled_at ? "Scheduled" : "Started"
-                        = link_to format_time(e.time).strftime("%H:%M:%S"), e, class: "font-monospace", data: {turbo_frame: "_top"}
+                        = link_to format_time(e.time).strftime("%H:%M"), e, class: "font-monospace", data: {turbo_frame: "_top"}
                         = countdown_span(e.time, pending: status == "init", css_class: rel_class)
                         %span{class: ("fw-semibold" if is_next or is_overdue)}= link_to e.plan.title, e.plan, data: {turbo_frame: "_top"}
                         - if e.plan.application_id

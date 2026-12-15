@@ -158,7 +158,7 @@ module ApplicationHelper
   # Marker inserted into the current hour's chip flow at the position of the
   # current time, so "now" stays locatable when an hour is packed with tasks.
   def now_marker(now)
-    label = tag.i(class: "bi bi-play-fill me-1") + "Now #{now.strftime('%H:%M:%S')}"
+    label = tag.i(class: "bi bi-play-fill me-1") + "Now #{now.strftime('%H:%M')}"
     tag.span(label.html_safe, class: "badge text-bg-danger now-marker", title: "Current time")
   end
 end
