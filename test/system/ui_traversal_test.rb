@@ -406,4 +406,218 @@ class UiTraversalTest < ApplicationSystemTestCase
     assert_menu_fully_visible("executions_after_search")
     shot "dropdown_after_search"
   end
+
+  test "screenshot sweep of every page" do
+    pages = [
+      ["/", "page_dashboard", "Dashboard"],
+      ["/?display_as=list", "page_dashboard_list", "Nightly import"],
+      ["/executions", "page_executions", "Executions"],
+      ["/executions/#{@execution_ok.id}", "page_execution_show", "Execution"],
+      ["/plans", "page_plans", "Plans"],
+      ["/plans/#{@plan.id}", "page_plan_show", "Schedules"],
+      ["/plans/#{@plan.id}/executions", "page_plan_executions", "Executions"],
+      ["/plans/new", "page_plan_new", "Title"],
+      ["/plans/#{@plan.id}/edit", "page_plan_edit", "Parameters (JSON)"],
+      ["/applications", "page_applications", "Web App"],
+      ["/applications/#{@application.id}", "page_application_show", "Web App"],
+      ["/applications/new", "page_application_new", "Name"],
+      ["/applications/#{@application.id}/edit", "page_application_edit", "Name"],
+      ["/execution_methods", "page_em_index", "Deploy hook"],
+      ["/execution_methods/#{@em_http.id}", "page_em_show", "Deploy hook"],
+      ["/execution_methods/new", "page_em_new", "Title"],
+      ["/execution_methods/#{@em_ruby.id}/edit", "page_em_edit", "Parameters (JSON)"],
+      ["/users", "page_users", "lockedguy"],
+      ["/users/#{@other_user.id}", "page_user_show", "lockedguy"],
+      ["/users/new", "page_user_new", "Username"],
+      ["/users/#{@other_user.id}/edit", "page_user_edit", "Timezone"],
+      ["/routines/new?item[plan_id]=#{@plan.id}", "page_routine_new", "Cron preset"],
+      ["/routines/#{@routine.id}/edit", "page_routine_edit", "Cron preset"],
+      ["/home/controls", "page_controls", "Controls"],
+      ["/home/info", "page_info", "Information"],
+      ["/home/jobs", "page_jobs", "Jobs"],
+      ["/home/profile", "page_profile", "User Profile"],
+    ]
+    pages.each do |path, name, expected|
+      visit path
+      assert_text expected
+      shot name
+    end
+
+    page.driver.browser.manage.window.resize_to(390, 844)
+    visit "/"
+    assert_text "Dashboard"
+    shot "page_dashboard_mobile"
+    visit "/plans"
+    assert_text "Nightly import"
+    shot "page_plans_mobile"
+    visit "/executions"
+    assert_text "Nightly import"
+    shot "page_executions_mobile"
+  end
+
+  test "dashboard morph refresh keeps ops dropdown working" do
+    visit "/?display_as=list"
+    assert_text "Nightly import"
+    evaluate_script("window.Turbo.visit(window.location.href, {action: 'replace'})")
+    assert_text "Nightly import"
+    find_all("button", text: "Actions").first.click
+    assert_menu_fully_visible("dashboard_after_morph")
+  end
+
+  test "theme choice persists across reload with matching icon" do
+    visit root_path
+    find("button[aria-label='Toggle color theme']").click
+    theme = evaluate_script("document.documentElement.dataset.bsTheme")
+    visit root_path
+    assert_equal theme, evaluate_script("document.documentElement.dataset.bsTheme")
+    if theme == "dark"
+      assert_selector "[data-theme-target='sunIcon']", visible: true
+      assert_no_selector "[data-theme-target='moonIcon']", visible: true
+    else
+      assert_selector "[data-theme-target='moonIcon']", visible: true
+      assert_no_selector "[data-theme-target='sunIcon']", visible: true
+    end
+  end
+
+  test "result modal reopens for the same execution" do
+    visit "/executions"
+    row = find("tr", text: "##{@execution_ok.id}")
+    2.times do
+      within(row) { click_link "Result" }
+      assert_selector "#dataModal.show"
+      within "#dataModal" do
+        assert_text '"ok": true'
+      end
+      close_modal
+    end
+  end
+
+  test "executions pagination, exclude filter, errors button, during all" do
+    today_noon = Date.today.in_time_zone(@user.timezone) + 12.hours
+    created = 31.times.map { |i| @plan.executions.create!(status: :init, scheduled_at: today_noon + i.minutes) }
+
+    visit "/executions?display_as=list"
+    assert_selector "nav[aria-label='Pagination']"
+    first_id = @execution_err.id
+    assert_selector "tr", text: "##{first_id}"
+    first(".pagination a", text: "2").click
+    assert_selector "tr", text: "##{created.last.id}"
+    assert_no_selector "tr", text: "##{first_id}"
+
+    visit "/executions?display_as=list"
+    fill_in "Exclude plans", with: "Nightly"
+    assert_text "No executions found"
+
+    visit "/executions?display_as=list"
+    click_link "Errors (1)"
+    assert_selector "span.execution-status.status-error"
+    assert_no_selector "span.execution-status.status-succeeded"
+
+    visit "/executions?display_as=list"
+    select "All", from: "During"
+    assert_selector "span.execution-status.status-error"
+  end
+
+  test "plan create, update, and invalid JSON submit" do
+    visit "/plans/new"
+    fill_in "Title", with: "Created via form"
+    fill_in "Description", with: "made by system test"
+    select "Deploy hook", from: "Execution method"
+    fill_in "Parameters (JSON)", with: '{"x": 2}'
+    fill_in "Waiting in seconds", with: "45"
+    click_button "Submit"
+    assert_current_path %r{\A/plans/\d+\z}, wait: 10
+    assert_text "Created via form"
+    assert_selector ".alert-success", text: /Created/
+
+    created_plan = Plan.find_by!(title: "Created via form")
+    visit "/plans/#{created_plan.id}/edit"
+    fill_in "Title", with: "Renamed in form"
+    click_button "Submit"
+    assert_text "Renamed in form"
+    assert_selector ".alert-success", text: /Updated/
+
+    visit "/plans/#{@plan2.id}/edit"
+    fill_in "Parameters (JSON)", with: "{bad json"
+    click_button "Submit"
+    assert_selector ".alert-danger"
+    assert_field "Parameters (JSON)", with: "{bad json"
+  end
+
+  test "application and execution method create via forms" do
+    visit "/applications/new"
+    fill_in "Name", with: "Form App"
+    fill_in "Description", with: "made in test"
+    click_button "Submit"
+    assert_text "Form App"
+    assert_selector ".alert-success", text: /Created/
+
+    visit "/execution_methods/new"
+    fill_in "Title", with: "Form hook"
+    select "http", from: "Execution type"
+    fill_in "Parameters (JSON)", with: '{"site":"https://example.org"}'
+    click_button "Submit"
+    assert_text "Form hook"
+    assert_text "https://example.org"
+  end
+
+  test "routine create via form and edit submit" do
+    visit "/routines/new?item[plan_id]=#{@plan.id}"
+    fill_in "Config", with: "0 18 * * *"
+    assert_text "6:00 PM"
+    click_button "Submit"
+    assert_current_path "/plans/#{@plan.id}"
+    assert_text "6:00 PM"
+
+    visit "/routines/#{@routine.id}/edit"
+    fill_in "Config", with: "0 20 * * *"
+    click_button "Submit"
+    assert_current_path "/plans/#{@plan.id}"
+    assert_text "8:00 PM"
+  end
+
+  test "user edit and profile submit" do
+    visit "/users/#{@other_user.id}/edit"
+    select "Asia/Shanghai", from: "Timezone"
+    click_button "Submit"
+    assert_current_path "/users/#{@other_user.id}"
+    assert_selector ".alert-success", text: /Updated/
+    assert_text "Asia/Shanghai"
+
+    visit "/home/profile"
+    select "Asia/Shanghai", from: "Timezone"
+    click_button "Submit"
+    assert_current_path "/home/profile"
+    assert_selector ".alert-success", text: "Updated."
+  end
+
+  test "delete routine and plan via UI" do
+    visit "/plans/#{@plan.id}"
+    accept_confirm { find("a[aria-label='Delete routine']").click }
+    assert_current_path "/plans/#{@plan.id}"
+    assert_no_selector "a", text: "only on Monday"
+
+    visit "/plans"
+    assert_text "Other report"
+    # second Actions button belongs to plan2 (rows ordered by creation)
+    find_all("button", text: "Actions")[1].click
+    assert_selector ".dropdown-menu.show"
+    within ".dropdown-menu.show" do
+      accept_confirm { click_link "Delete" }
+    end
+    assert_current_path "/plans"
+    assert_no_selector "a", text: "Other report"
+  end
+
+  test "execution close op via dropdown" do
+    visit "/executions/#{@execution_calling.id}"
+    assert_text "calling"
+    find_all("button", text: "Actions")[1].click
+    assert_selector ".dropdown-menu.show"
+    within ".dropdown-menu.show" do
+      accept_confirm { click_link "Close" }
+    end
+    assert_current_path "/executions/#{@execution_calling.id}"
+    assert_selector "span.execution-status.status-succeeded"
+  end
 end
