@@ -12,6 +12,9 @@ class UiTraversalTest < ApplicationSystemTestCase
   include Devise::Test::IntegrationHelpers
 
   setup do
+    # Window size persists across tests in the same driver session; always
+    # start from the desktop size (the navbar test resizes to mobile width).
+    page.driver.browser.manage.window.resize_to(1400, 1000)
     @user = User.create!(email: "trav#{SecureRandom.hex(4)}@example.com", username: "trav", password: "password123")
     sign_in @user
     @other_user = User.create!(email: "locked#{SecureRandom.hex(4)}@example.com", username: "lockedguy", password: "password123", status: "locked")
@@ -307,5 +310,100 @@ class UiTraversalTest < ApplicationSystemTestCase
     assert_selector ".dropdown-menu.show hr.dropdown-divider"
     assert_no_text '{:class=>' 
     shot "plan_detail_dropdown"
+  end
+
+  # Asserts the open dropdown menu is truly visible: its center point must
+  # hit the menu itself (not clipped by an overflow ancestor) and its rect
+  # must lie within the viewport.
+  def assert_menu_fully_visible(label)
+    assert_selector ".dropdown-menu.show", wait: 5
+    state = evaluate_script(<<~JS)
+      (() => {
+        const m = document.querySelector('.dropdown-menu.show');
+        if (!m) return { exists: false };
+        const r = m.getBoundingClientRect();
+        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return {
+          exists: true,
+          centerHit: !!(hit && hit.closest('.dropdown-menu') === m),
+          top: r.top, bottom: r.bottom, left: r.left, right: r.right,
+          vh: window.innerHeight, vw: window.innerWidth,
+          pos: getComputedStyle(m).position
+        };
+      })()
+    JS
+    puts "DROPDOWN[#{label}]: #{state.inspect}"
+    $stdout.flush
+    assert state["exists"], "#{label}: menu did not open"
+    assert state["centerHit"], "#{label}: menu center is clipped (#{state.inspect})"
+    assert state["top"] >= -1 && state["bottom"] <= state["vh"] + 1, "#{label}: menu outside viewport vertically (#{state.inspect})"
+    assert state["left"] >= -1 && state["right"] <= state["vw"] + 1, "#{label}: menu outside viewport horizontally (#{state.inspect})"
+  end
+
+  test "ops dropdowns fully visible on every list and detail page" do
+    pages = {
+      "dashboard_list" => "/?display_as=list",
+      "executions_index" => "/executions",
+      "plans_index" => "/plans",
+      "plan_detail" => "/plans/#{@plan.id}",
+      "applications_index" => "/applications",
+      "application_detail" => "/applications/#{@application.id}",
+      "execution_methods_index" => "/execution_methods",
+      "execution_method_detail" => "/execution_methods/#{@em_http.id}",
+      "users_index" => "/users",
+      "user_detail" => "/users/#{@other_user.id}",
+      "execution_detail" => "/executions/#{@execution_ok.id}",
+    }
+    pages.each do |label, path|
+      visit path
+      buttons = find_all("button", text: "Actions")
+      if buttons.empty?
+        puts "DROPDOWN[#{label}]: no Actions button on page"
+        next
+      end
+      buttons.first.click
+      assert_menu_fully_visible(label)
+      assert_selector ".dropdown-menu.show hr.dropdown-divider"
+      shot "dropdown_#{label}"
+      find("body").send_keys(:escape)
+    end
+  end
+
+  test "navbar user dropdown visible on desktop and mobile" do
+    visit root_path
+    page.driver.browser.manage.window.resize_to(1400, 1000)
+    find("a.dropdown-toggle", text: @user.username).click
+    assert_menu_fully_visible("navbar_desktop")
+    shot "dropdown_navbar_desktop"
+
+    page.driver.browser.manage.window.resize_to(390, 844)
+    visit root_path
+    find(".navbar-toggler").click
+    assert_selector ".navbar-collapse.show"
+    find("a.dropdown-toggle", text: @user.username).click
+    assert_menu_fully_visible("navbar_mobile")
+    shot "dropdown_navbar_mobile"
+  end
+
+  test "ops dropdown near viewport bottom stays in viewport" do
+    visit "/plans"
+    evaluate_script(<<~JS)
+      (() => {
+        const b = document.querySelector('.table-responsive [data-bs-toggle="dropdown"]');
+        window.scrollTo(0, b.getBoundingClientRect().top + window.scrollY - window.innerHeight + 140);
+      })()
+    JS
+    find_all("button", text: "Actions").first.click
+    assert_menu_fully_visible("plans_bottom")
+    shot "dropdown_plans_bottom"
+  end
+
+  test "ops dropdown after in-frame search reload" do
+    visit "/executions"
+    fill_in "Search plans", with: "Nightly"
+    assert_text "Nightly import"
+    find_all("button", text: "Actions").first.click
+    assert_menu_fully_visible("executions_after_search")
+    shot "dropdown_after_search"
   end
 end
