@@ -1,45 +1,142 @@
-.table-responsive
-  %table.table.table-hover.align-middle.mb-0
-    %thead
-      %tr
-        %th{scope: "col"} Hour
-        %th{scope: "col"}
-          Executions
-          .float-end
-            %button.btn.btn-sm.btn-outline-secondary{type: "button", "data-bs-toggle" => "collapse", "data-bs-target" => ".hour-executions"}
-              All Detail
-    %tbody
-      - (0..23).each do |hour|
-        - hour_executions = items.select{|e| e.time.in_time_zone(current_user.timezone).hour == hour}.sort_by(&:time)
-        - now_hour = (@begin_date.to_date == Date.today and Time.now.in_time_zone(current_user.timezone).hour == hour)
-        - if hour_executions.present? or now_hour
-          %tr
-            %td.text-nowrap.fw-semibold
-              = sprintf("%02d:00", hour)
-              - if now_hour
-                %span.badge.text-bg-success.ms-1 Now
-              - if hour_executions.present?
-                %span.badge.text-bg-secondary.ms-1= hour_executions.count
-            %td
-              .d-flex.flex-wrap.align-items-center.gap-1
-                - hour_executions.each do |e|
-                  = link_to e, class: "btn btn-sm btn-outline-secondary px-1 py-0", data: {turbo_frame: "_top"}, title: "#{e.plan.title} · #{e.status.humanize} · #{format_time(e.time)}" do
-                    %i.bi.bi-gear-fill.execution-status-icon{class: "status-#{e.status}"}
-                    = format_time(e.time).strftime("%H:%M")
-                - if hour_executions.present?
-                  %button.btn.btn-sm.btn-link{type: "button", "data-bs-toggle" => "collapse", "data-bs-target" => ".hour-executions-#{hour}"} Detail
+-# Day timeline: one row per hour. On today's view a summary strip names the
+-# next (or overdue) pending execution with a live countdown, the current hour
+-# row is highlighted, and a NOW marker sits between the chips at the current
+-# time so dense hours stay readable. Countdown labels (summary, tooltips and
+-# detail rows) are re-rendered every second by the countdown controller.
+- tz = current_user.timezone
+- now = Time.now.in_time_zone(tz)
+- today_view = (@begin_date.to_date == Date.today)
+- executions = items.to_a.reject { |e| e.time.nil? }
+- pending = executions.select { |e| e.status.to_s == "init" }
+- overdue_execution = pending.select { |e| e.time < now }.min_by(&:time)
+- next_execution = pending.select { |e| e.time >= now }.min_by(&:time)
+- running_executions = executions.select { |e| %w[calling generating].include?(e.status.to_s) }
+- done_count = executions.count { |e| %w[succeeded error timeout].include?(e.status.to_s) }
+- by_hour = executions.group_by { |e| e.time.in_time_zone(tz).hour }
 
-              - hour_executions.each do |e|
-                .collapse.hour-executions{class: "hour-executions-#{hour}"}
-                  .border-top.mt-2.pt-2.pb-1
-                    .d-flex.flex-wrap.align-items-center.gap-2
-                      %span.small.text-muted= e.scheduled_at ? "Scheduled" : "Started"
-                      = link_to format_time(e.time).strftime("%H:%M"), e, class: "font-monospace", data: {turbo_frame: "_top"}
-                      %span= link_to e.plan.title, e.plan, data: {turbo_frame: "_top"}
-                      - if e.plan.application_id
-                        %span.small.text-muted= e.plan.application.name
-                      = execution_status(e)
-                      - if e.done? and e.finished_at.present? and e.started_at.present?
-                        %span.small.text-muted= "Spend #{(e.finished_at - e.started_at).round(2)}s"
-                    - if e.plan.description.present?
-                      .small.text-muted= e.plan.description
+%div{data: {controller: "countdown"}}
+  - if today_view
+    .card.mb-3{class: (overdue_execution ? "border-danger" : "border-primary"), style: "border-left-width: 4px;"}
+      .card-body.d-flex.flex-wrap.align-items-center.gap-4.py-2
+        %div
+          .small.text-muted.text-uppercase.fw-semibold
+            %i.bi.bi-clock.me-1
+            Now
+          .fs-5.fw-semibold.font-monospace.lh-1= now.strftime("%H:%M:%S")
+
+        %div.flex-grow-1
+          - if overdue_execution
+            .fw-semibold.text-danger
+              %i.bi.bi-exclamation-triangle-fill.me-1
+              Overdue:
+              = link_to overdue_execution.plan.title, overdue_execution, class: "text-danger", data: {turbo_frame: "_top"}
+              %span.small.text-muted.fw-normal= "(scheduled #{format_time(overdue_execution.time).strftime('%H:%M:%S')})"
+              = countdown_span(overdue_execution.time, pending: true, css_class: "font-monospace")
+            - if next_execution
+              .small.text-muted.mt-1
+                Next after that:
+                = link_to next_execution.plan.title, next_execution, data: {turbo_frame: "_top"}
+                = countdown_span(next_execution.time, pending: true, css_class: "font-monospace")
+          - elsif next_execution
+            .fw-semibold
+              %i.bi.bi-hourglass-split.me-1
+              Next:
+              = link_to next_execution.plan.title, next_execution, data: {turbo_frame: "_top"}
+              = countdown_span(next_execution.time, pending: true, css_class: "font-monospace text-primary")
+              %span.small.text-muted.fw-normal= format_time(next_execution.time).strftime("%H:%M:%S")
+          - else
+            .text-muted
+              %i.bi.bi-check-circle.me-1
+              No upcoming executions today.
+          - if running_executions.present?
+            .small.mt-1
+              %i.bi.bi-arrow-repeat.me-1
+              Running now:
+              = link_to running_executions.first.plan.title, running_executions.first, data: {turbo_frame: "_top"}
+              - if running_executions.size > 1
+                %span.text-muted= "+#{running_executions.size - 1} more"
+
+        .text-md-end.small.text-muted
+          %div
+            %span.fw-semibold.text-body= pending.size
+            remaining today
+          %div
+            %span.fw-semibold.text-body= running_executions.size
+            running
+            ·
+            %span.fw-semibold.text-body= done_count
+            done
+
+  .table-responsive
+    %table.table.table-hover.align-middle.mb-0
+      %thead
+        %tr
+          %th{scope: "col"} Hour
+          %th{scope: "col"}
+            Executions
+            .float-end
+              %button.btn.btn-sm.btn-outline-secondary{type: "button", "data-bs-toggle" => "collapse", "data-bs-target" => ".hour-executions"}
+                All Detail
+      %tbody
+        - (0..23).each do |hour|
+          - hour_executions = (by_hour[hour] || []).sort_by(&:time)
+          - now_hour = (today_view and now.hour == hour)
+          - if hour_executions.present? or now_hour
+            %tr{class: ("current-hour table-active" if now_hour)}
+              %td.text-nowrap.fw-semibold
+                = sprintf("%02d:00", hour)
+                - if now_hour
+                  %span.badge.text-bg-danger.ms-1
+                    %i.bi.bi-play-fill.me-1
+                    Now #{now.strftime("%H:%M")}
+                - if hour_executions.present?
+                  %span.badge.text-bg-secondary.ms-1= hour_executions.count
+              %td
+                .d-flex.flex-wrap.align-items-center.gap-1
+                  - marker_rendered = false
+                  - hour_executions.each do |e|
+                    - status = e.status.to_s
+                    - is_next = (today_view and e == next_execution)
+                    - is_overdue = (today_view and status == "init" and e.time < now)
+                    - chip_class = "btn-outline-secondary opacity-75"
+                    - chip_class = "btn-outline-danger" if %w[error timeout].include?(status)
+                    - chip_class = "btn-outline-primary" if status == "init"
+                    - chip_class = "btn-outline-danger fw-semibold" if is_overdue
+                    - chip_class = "btn-primary" if %w[calling generating].include?(status)
+                    - chip_class = "btn-primary fw-semibold next-chip" if is_next
+                    - chip_title = "#{e.plan.title} · #{e.status.humanize} · #{format_time(e.time).strftime('%H:%M:%S')} · #{relative_schedule_label(e.time, now, pending: status == 'init')}"
+                    - chip_title = "Next · #{chip_title}" if is_next
+                    - if now_hour and not marker_rendered and e.time >= now
+                      - marker_rendered = true
+                      = now_marker(now)
+                    = link_to e, class: "btn btn-sm px-1 py-0 font-monospace #{chip_class}", data: {turbo_frame: "_top"}, title: chip_title do
+                      %i.bi.bi-gear-fill.execution-status-icon{class: "status-#{e.status}"}
+                      = format_time(e.time).strftime("%H:%M:%S")
+                      - if is_next
+                        %span.visually-hidden Next execution
+                  - if now_hour and not marker_rendered
+                    = now_marker(now)
+                  - if now_hour and hour_executions.blank?
+                    %span.small.text-muted No executions this hour.
+
+                - hour_executions.each do |e|
+                  - status = e.status.to_s
+                  - is_next = (today_view and e == next_execution)
+                  - is_overdue = (today_view and status == "init" and e.time < now)
+                  - rel_class = "small font-monospace text-muted"
+                  - rel_class = "small font-monospace text-primary fw-semibold" if is_next
+                  - rel_class = "small font-monospace text-danger fw-semibold" if is_overdue
+                  .collapse.hour-executions{class: "hour-executions-#{hour}"}
+                    .border-top.mt-2.pt-2.pb-1
+                      .d-flex.flex-wrap.align-items-center.gap-2
+                        %span.small.text-muted= e.scheduled_at ? "Scheduled" : "Started"
+                        = link_to format_time(e.time).strftime("%H:%M:%S"), e, class: "font-monospace", data: {turbo_frame: "_top"}
+                        = countdown_span(e.time, pending: status == "init", css_class: rel_class)
+                        %span{class: ("fw-semibold" if is_next or is_overdue)}= link_to e.plan.title, e.plan, data: {turbo_frame: "_top"}
+                        - if e.plan.application_id
+                          %span.small.text-muted= e.plan.application.name
+                        = execution_status(e)
+                        - if e.done? and e.finished_at.present? and e.started_at.present?
+                          %span.small.text-muted= "Spend #{(e.finished_at - e.started_at).round(2)}s"
+                      - if e.plan.description.present?
+                        .small.text-muted= e.plan.description

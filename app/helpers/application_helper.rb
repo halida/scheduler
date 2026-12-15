@@ -1,5 +1,4 @@
 module ApplicationHelper
-
   def bootstrap_will_paginate(items)
     return unless items.respond_to?(:total_pages)
 
@@ -22,8 +21,8 @@ module ApplicationHelper
       # Map Rails/Devise flash types onto Bootstrap 5 alert classes.
       type = type.to_sym
       type = :success if type == :notice
-      type = :danger if [:alert, :error].include?(type)
-      next unless [:danger, :info, :success, :warning].include?(type)
+      type = :danger if [ :alert, :error ].include?(type)
+      next unless [ :danger, :info, :success, :warning ].include?(type)
 
       Array(message).each do |msg|
         close_button = tag.button(type: "button", class: "btn-close", "data-bs-dismiss" => "alert", "aria-label" => "Close")
@@ -34,7 +33,7 @@ module ApplicationHelper
   end
 
   def form_errors(f)
-    list = [f.error_notification]
+    list = [ f.error_notification ]
     if f.object.errors[:base].present?
       list << f.error_notification(message: f.object.errors[:base].to_sentence)
     end
@@ -49,7 +48,7 @@ module ApplicationHelper
 
   def inline_hash(hash)
     hash.map do |k, v|
-      [content_tag(:mark, k), content_tag(:span, v)]
+      [ content_tag(:mark, k), content_tag(:span, v) ]
     end.flatten.join(" ").html_safe
   end
 
@@ -116,4 +115,50 @@ module ApplicationHelper
     t.in_time_zone(user.timezone)
   end
 
+  # Compact interval used by relative_schedule_label, e.g. "45s", "2m 05s",
+  # "1h 05m". The Stimulus countdown controller mirrors this in JavaScript.
+  def format_interval(seconds)
+    seconds = seconds.abs.to_i
+    if seconds < 60
+      "#{seconds}s"
+    elsif seconds < 3600
+      format("%dm %02ds", seconds / 60, seconds % 60)
+    else
+      format("%dh %02dm", seconds / 3600, (seconds % 3600) / 60)
+    end
+  end
+
+  # Label locating target relative to now: "in 2m 05s" for future times,
+  # "3m overdue" for past pending executions, "3m ago" for past done ones.
+  def relative_schedule_label(target, now, pending: false)
+    return unless target
+
+    diff = target - now
+    if diff >= 0
+      "in #{format_interval(diff)}"
+    elsif pending
+      "#{format_interval(diff)} overdue"
+    else
+      "#{format_interval(diff)} ago"
+    end
+  end
+
+  # Relative-time label that the countdown Stimulus controller re-renders
+  # every second from the data attributes. The server-rendered text keeps the
+  # page correct when JavaScript is unavailable.
+  def countdown_span(target, pending: false, css_class: nil)
+    return unless target
+
+    data = { countdown_at: target.to_i }
+    data[:countdown_pending] = true if pending
+    tag.span(relative_schedule_label(target, Time.current, pending: pending),
+      class: css_class, data: data)
+  end
+
+  # Marker inserted into the current hour's chip flow at the position of the
+  # current time, so "now" stays locatable when an hour is packed with tasks.
+  def now_marker(now)
+    label = tag.i(class: "bi bi-play-fill me-1") + "Now #{now.strftime('%H:%M:%S')}"
+    tag.span(label.html_safe, class: "badge text-bg-danger now-marker", title: "Current time")
+  end
 end

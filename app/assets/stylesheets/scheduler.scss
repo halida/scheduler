@@ -90,6 +90,18 @@
   &.status-timeout { color: var(--bs-warning); }
 }
 
+// Solid chips (running / next execution) sit on a primary background, so the
+// status gear must stay white instead of taking the primary status color.
+.btn-primary .execution-status-icon {
+  color: var(--bs-white);
+}
+
+// Current-hour row in the day timeline: red accent bar on the hour cell so
+// the row containing "now" stands out even when every hour is packed.
+.current-hour > td:first-child {
+  box-shadow: inset 4px 0 0 var(--bs-danger);
+}
+
 // Keep long-running text (descriptions, parameters) from stretching rows.
 .truncate-2 {
   display: -webkit-box;

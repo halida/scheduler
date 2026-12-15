@@ -4,6 +4,9 @@
 
 import { application } from "./application"
 
+import CountdownController from "./countdown_controller"
+application.register("countdown", CountdownController)
+
 import CronPreviewController from "./cron_preview_controller"
 application.register("cron-preview", CronPreviewController)
 
