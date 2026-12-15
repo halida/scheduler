@@ -40,3 +40,6 @@
 /node_modules
 
 .sass-cache/
+
+# Focus-internal docs, kept local only (see doc/focus.md).
+/doc/focus.md
